@@ -8,11 +8,11 @@
 | --- | --- |
 | Mac с Apple Silicon (M1, M2, M3 и новее) | `Warhol-Player-<версия>.dmg` |
 | Mac с процессором Intel | `Warhol-Player-<версия>-Intel.dmg` |
-| Windows | `Warhol-Player-<версия>-setup.exe` |
+| Windows | [Warhol-Player-0.2.3-setup.exe](https://github.com/andreysuperfly/warhol-player-releases/releases/download/v0.2.3/Warhol-Player-0.2.3-setup.exe) |
 
-На Mac откройте `.dmg` и перенесите плеер в **Applications / Программы**. На Windows запустите `setup.exe`.
+На Mac откройте `.dmg` и запустите установщик `.pkg` внутри. На Windows запустите `setup.exe` по ссылке в таблице (последняя версия для Windows — 0.2.3).
 
-**English:** [Download the latest release](https://github.com/andreysuperfly/warhol-player-releases/releases/latest), expand **Assets**, and choose the installer for your computer from the table above. Open the `.dmg` and drag the player to Applications on macOS, or run `setup.exe` on Windows.
+**English:** [Download the latest release](https://github.com/andreysuperfly/warhol-player-releases/releases/latest), expand **Assets**, and choose the installer for your computer from the table above. Open the `.dmg` and run the `.pkg` installer inside on macOS. On Windows, use the 0.2.3 installer linked in the table.
 
 [Все версии и список изменений / All releases](https://github.com/andreysuperfly/warhol-player-releases/releases)
 
