@@ -16,29 +16,51 @@
 
 [Все версии и список изменений / All releases](https://github.com/andreysuperfly/warhol-player-releases/releases)
 
-## Музыка / Music
+## Screenshots
 
-Обложка, звуковая волна и список треков в одном окне.
+All screenshots are taken from the player itself, with the English interface.
 
-![Музыкальный режим Warhol Player: обложка, звуковая волна и плейлист](screenshots/music.jpg)
+### Stage
 
-## Видео / Video
+The cover, the waveform you can click to seek, the controls and the playlist in one window.
 
-Крупное изображение и управление воспроизведением поверх видео.
+![Warhol Player, the Stage view: a large cover, a waveform and the playlist below](screenshots/stage.jpg)
 
-![Видеорежим Warhol Player с панелью управления воспроизведением](screenshots/video.jpg)
+### List
 
-## Компактный режим / Compact mode
+Just the tracks, with the player docked at the bottom.
 
-Узкая панель с обложкой, звуковой волной и кнопками управления.
+![Warhol Player, the List view: a track list with the player bar at the bottom](screenshots/list.jpg)
 
-![Компактная панель Warhol Player](screenshots/compact.jpg)
+### Folders on the left
 
-## Эквалайзер / Equalizer
+Playlists, music folders, downloads, recordings, torrents and radio in a sidebar.
 
-Настройка частот и готовые пресеты.
+![Warhol Player with folders on the left: playlists, folders, downloads, torrents and radio](screenshots/folders.jpg)
 
-![Эквалайзер Warhol Player с частотной кривой и пресетами](screenshots/equalizer.png)
+### Compact
+
+A thin bar with the cover, the controls and the waveform. It stays out of the way.
+
+![Warhol Player, the compact strip with a waveform](screenshots/compact.jpg)
+
+### Video Scene
+
+The video on top and the playlist below. Drag the bottom edge of the video to make it taller.
+
+![Warhol Player, the Video Scene view: a video on top and the playlist below](screenshots/video-scene.jpg)
+
+### Cinema
+
+The video fills the window, and the controls show up when you move the mouse.
+
+![Warhol Player, the Cinema view: a video with the controls over it](screenshots/cinema.jpg)
+
+### Equalizer
+
+Drag the points on the curve, or pick a preset.
+
+![Warhol Player equalizer with a frequency curve and presets](screenshots/equalizer.jpg)
 
 ---
 
