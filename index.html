@@ -197,12 +197,17 @@
       color: var(--ink-2);
       display: inline-flex;
       align-items: center;
-      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .tool-btn:hover {
       color: var(--ink);
       border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .tool-btn:active {
+      transform: scale(0.96);
     }
 
     .nav-cta {
@@ -216,10 +221,11 @@
       display: inline-flex;
       align-items: center;
       white-space: nowrap;
-      transition: opacity 0.16s ease;
+      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .nav-cta:hover { opacity: 0.86; }
+    .nav-cta:hover { opacity: 0.9; transform: translateY(-1px); }
+    .nav-cta:active { transform: scale(0.96); }
 
     /* ── Hero ───────────────────────────────────────────────────── */
     .hero {
@@ -303,8 +309,12 @@
     }
 
     .btn-primary:hover {
-      transform: translateY(-1px);
+      transform: translateY(-2px);
       box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 14px 36px rgba(0, 0, 0, 0.44);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
     }
 
     .btn-primary:hover .btn-arrow {
@@ -321,11 +331,23 @@
       font-weight: 500;
       color: var(--ink-2);
       white-space: nowrap;
-      transition: color 0.16s ease;
+      transition: color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-ghost svg {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .btn-ghost:hover {
       color: var(--ink);
+    }
+
+    .btn-ghost:hover svg {
+      transform: translate(2px, -2px);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
     }
 
     /* ── Warhol-native Smoked-Glass Capsule & Live Stage ────────── */
@@ -339,6 +361,7 @@
     }
 
     .mode-capsule {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 2px;
@@ -350,7 +373,23 @@
       flex-wrap: wrap;
     }
 
+    .mode-slider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ink) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
     .mode-tab {
+      position: relative;
+      z-index: 1;
       height: 34px;
       padding: 0 16px;
       border-radius: 999px;
@@ -358,16 +397,18 @@
       font-weight: 500;
       color: var(--ink-2);
       border: 1px solid transparent;
-      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+      transition: color 0.22s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .mode-tab:hover {
       color: var(--ink);
     }
 
+    .mode-tab:active {
+      transform: scale(0.95);
+    }
+
     .mode-tab.active {
-      background: color-mix(in srgb, var(--ink) 11%, transparent);
-      border-color: color-mix(in srgb, var(--ink) 14%, transparent);
       color: var(--accent);
       font-weight: 600;
     }
@@ -407,7 +448,8 @@
       object-fit: contain;
       object-position: center;
       opacity: 1;
-      transition: opacity 0.2s ease;
+      transform: scale(1) translateY(0);
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .stage-viewport.is-compact .stage-img {
@@ -420,7 +462,32 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
     }
 
-    .stage-img.fading { opacity: 0; }
+    .stage-img.fading {
+      opacity: 0;
+      transform: scale(0.985) translateY(5px);
+    }
+
+    .stage-caption-text,
+    .stage-now {
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage-caption-text.fading,
+    .stage-now.fading {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
     .stage-caption-bar {
       display: flex;
@@ -652,10 +719,19 @@
       padding: 20px 22px;
       border: 1px solid var(--inv-line);
       border-radius: 16px;
-      transition: background-color 0.16s ease, border-color 0.16s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .dl-row:hover,
+    .dl-row:hover {
+      background: var(--inv-surface);
+      border-color: var(--inv-line-strong);
+      transform: translateY(-2px);
+    }
+
+    .dl-row:active {
+      transform: scale(0.99);
+    }
+
     .dl-row.recommended {
       background: var(--inv-surface);
       border-color: var(--inv-line-strong);
@@ -778,7 +854,8 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; transition: none; }
-      .stage-img, .btn-primary, .site-header, .dl-row, .dl-action, .mode-tab { transition: none; }
+      .stage-img, .btn-primary, .btn-ghost, .tool-btn, .nav-cta, .site-header, .dl-row, .dl-action, .mode-tab, .mode-slider, .reveal, .stage-caption-text, .stage-now { transition: none; }
+      .reveal { opacity: 1; transform: none; }
     }
   </style>
 </head>
@@ -838,7 +915,8 @@
         </div>
 
         <div class="stage-controls">
-          <div class="mode-capsule" role="tablist" aria-label="Player views">
+          <div class="mode-capsule" id="modeCapsule" role="tablist" aria-label="Player views">
+            <span class="mode-slider" id="modeSlider" aria-hidden="true"></span>
             <button class="mode-tab active" role="tab" aria-selected="true" data-mode="0" type="button" data-i18n="mode.stage">Сцена</button>
             <button class="mode-tab" role="tab" aria-selected="false" data-mode="1" type="button" data-i18n="mode.list">Список</button>
             <button class="mode-tab" role="tab" aria-selected="false" data-mode="2" type="button" data-i18n="mode.folders">Папки</button>
@@ -862,7 +940,7 @@
       </div>
     </section>
 
-    <section class="section" id="music">
+    <section class="section reveal" id="music">
       <div class="wrap music-grid">
         <div class="music-copy">
           <div>
@@ -893,7 +971,7 @@
       </div>
     </section>
 
-    <section class="section" id="cinema">
+    <section class="section reveal" id="cinema">
       <div class="wrap">
         <div class="shot-frame cinema-hero">
           <img src="screenshots/cinema.jpg" alt="Warhol Player Cinema view with Paris, Texas" loading="lazy" width="1920" height="1080">
@@ -924,7 +1002,7 @@
       </div>
     </section>
 
-    <section class="section" id="features">
+    <section class="section reveal" id="features">
       <div class="wrap index-grid">
         <div class="index-sticky">
           <h2 data-i18n="feat.title">Что ещё умеет Warhol</h2>
@@ -958,7 +1036,7 @@
       </div>
     </section>
 
-    <section class="download-band" id="download">
+    <section class="download-band reveal" id="download">
       <div class="wrap download-grid">
         <div>
           <h2 data-i18n="dl.title">Забирай Warhol Player</h2>
@@ -1206,6 +1284,7 @@
       const stageViewport = document.getElementById('stageViewport');
       const stageCaption = document.getElementById('stageCaption');
       const stageNow = document.getElementById('stageNow');
+      const modeSlider = document.getElementById('modeSlider');
       const tabs = Array.from(document.querySelectorAll('.mode-tab'));
       const langBtn = document.getElementById('langBtn');
       const themeBtn = document.getElementById('themeBtn');
@@ -1213,14 +1292,29 @@
 
       MODES.forEach(m => { const i = new Image(); i.src = m.src; });
 
+      function moveSlider(instant) {
+        const activeTab = tabs[activeMode];
+        if (!activeTab || !modeSlider) return;
+        if (instant) modeSlider.style.transition = 'none';
+        modeSlider.style.width = activeTab.offsetWidth + 'px';
+        modeSlider.style.height = activeTab.offsetHeight + 'px';
+        modeSlider.style.transform = 'translate(' + activeTab.offsetLeft + 'px, ' + activeTab.offsetTop + 'px)';
+        modeSlider.style.opacity = '1';
+        if (instant) {
+          modeSlider.offsetHeight;
+          modeSlider.style.transition = '';
+        }
+      }
+
       function syncAccent() {
         const m = MODES[activeMode];
         const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
         document.documentElement.style.setProperty('--accent', isPaper ? m.accentPaper : m.accentDark);
       }
 
+      let swapTimer = null;
       function setMode(idx) {
-        if (idx < 0 || idx >= MODES.length) return;
+        if (idx < 0 || idx >= MODES.length || idx === activeMode) return;
         activeMode = idx;
         const m = MODES[idx];
 
@@ -1230,15 +1324,23 @@
           t.setAttribute('aria-selected', on ? 'true' : 'false');
         });
 
+        moveSlider(false);
         syncAccent();
         stageImg.classList.add('fading');
-        setTimeout(() => {
+        stageCaption.classList.add('fading');
+        stageNow.classList.add('fading');
+        clearTimeout(swapTimer);
+        swapTimer = setTimeout(() => {
           stageViewport.classList.toggle('is-compact', m.compact);
           stageImg.src = m.src;
           stageCaption.textContent = m[lang];
           stageNow.innerHTML = m.now;
-          stageImg.classList.remove('fading');
-        }, 100);
+          requestAnimationFrame(() => {
+            stageImg.classList.remove('fading');
+            stageCaption.classList.remove('fading');
+            stageNow.classList.remove('fading');
+          });
+        }, 140);
       }
 
       function applyLang(nextLang) {
@@ -1250,6 +1352,26 @@
           if (DICT[lang][key]) el.textContent = DICT[lang][key];
         });
         stageCaption.textContent = MODES[activeMode][lang];
+        requestAnimationFrame(() => moveSlider(false));
+      }
+
+      window.addEventListener('resize', () => moveSlider(true), { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => moveSlider(true));
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(e => {
+            if (e.isIntersecting) {
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+      } else {
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
       }
 
       function applyTheme(theme) {
@@ -1307,6 +1429,7 @@
 
       applyLang(lang);
       syncAccent();
+      requestAnimationFrame(() => moveSlider(true));
     })();
   </script>
 </body>
