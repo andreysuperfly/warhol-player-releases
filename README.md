@@ -1,6 +1,7 @@
 # Warhol Player
 
-**🌐 [Сайт-презентация плеера / Product website](https://andreysuperfly.github.io/warhol-player-releases/)**
+> **🌐 Сайт плеера с обзором возможностей и живыми режимами:**
+> **https://andreysuperfly.github.io/warhol-player-releases/**
 
 ## [⬇ Скачать плеер / Download latest version](https://github.com/andreysuperfly/warhol-player-releases/releases/latest)
 

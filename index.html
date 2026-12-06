@@ -7,7 +7,8 @@
   <meta name="description" content="Быстрый плеер на Rust для macOS и Windows. Музыка, кино, торренты, скачивание с YouTube, обрезка и конвертер, эквалайзер, аудиоплагины AU/VST3 и запись экрана.">
   <meta property="og:title" content="Warhol Player">
   <meta property="og:description" content="Музыка, кино, торренты, YouTube, редактор и аудиоплагины в одном быстром окне на Rust.">
-  <meta property="og:image" content="screenshots/stage.jpg">
+  <meta property="og:url" content="https://andreysuperfly.github.io/warhol-player-releases/">
+  <meta property="og:image" content="https://andreysuperfly.github.io/warhol-player-releases/screenshots/stage.jpg">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -427,19 +428,48 @@
     .stage-viewport {
       position: relative;
       border-radius: var(--radius-lg);
-      overflow: hidden;
-      background: #070709;
-      border: 1px solid var(--line);
-      box-shadow: var(--frame-shadow);
+      padding: clamp(12px, 2vw, 24px) 0;
       aspect-ratio: 900 / 620;
       display: flex;
       align-items: center;
       justify-content: center;
+      perspective: 1400px;
+      isolation: isolate;
+    }
+
+    .stage-atmosphere {
+      position: absolute;
+      inset: -8% -4%;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: 36px;
+      background: radial-gradient(65% 58% at 50% 48%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 72%);
+      transition: background 0.55s ease, opacity 0.4s ease;
+    }
+
+    html[data-theme="paper"] .stage-atmosphere {
+      background: radial-gradient(65% 58% at 50% 48%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 72%);
+    }
+
+    .stage-tilt {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage-tilt.tilting {
+      transition: transform 0.1s ease-out;
     }
 
     .stage-viewport.is-compact {
-      padding: clamp(28px, 6vw, 72px);
-      background: var(--surface);
+      padding: clamp(28px, 6vw, 72px) 0;
     }
 
     .stage-img {
@@ -450,25 +480,120 @@
       border-radius: 16px;
       object-fit: contain;
       object-position: center;
+      box-shadow: 0 38px 96px rgba(0, 0, 0, 0.62), 0 8px 24px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.08);
       opacity: 1;
       transform: scale(1) translateY(0);
-      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    html[data-theme="paper"] .stage-img {
+      box-shadow: 0 32px 76px rgba(17, 17, 20, 0.22), 0 6px 18px rgba(17, 17, 20, 0.12), 0 0 0 1px rgba(17, 17, 20, 0.08);
     }
 
     .stage-viewport.is-compact .stage-img {
-      width: auto;
-      height: auto;
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
       border-radius: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
     }
 
     .stage-img.fading {
       opacity: 0;
       transform: scale(0.985) translateY(5px);
     }
+
+    /* ── Interactive Live Audio Waveform Ribbon ─────────────────── */
+    .wave-band {
+      padding: clamp(18px, 3vw, 34px) 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .wave-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wave-canvas {
+      display: block;
+      width: 100%;
+      height: 68px;
+      cursor: ew-resize;
+      border-radius: 12px;
+    }
+
+    .wave-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: var(--t-sm);
+      color: var(--ink-3);
+    }
+
+    /* ── Cinema Scroll Projector Scale ──────────────────────────── */
+    .cinema-hero {
+      transform: scale(0.965);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
+    }
+
+    .reveal.in .cinema-hero {
+      transform: scale(1);
+    }
+
+    /* ── Tactile Feature Rows with Accent Hairline Sweep ────────── */
+    .index-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+      gap: 24px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: baseline;
+    }
+
+    .index-row::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+    }
+
+    .index-row:hover::after {
+      transform: scaleX(1);
+    }
+
+    .index-row h3 {
+      margin: 0;
+      font-size: var(--t-body);
+      font-weight: 600;
+      color: var(--ink);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+    }
+
+    .index-row:hover h3 {
+      transform: translateX(6px);
+      color: var(--accent);
+    }
+
+    .index-row p {
+      margin: 0;
+      font-size: var(--t-body);
+      color: var(--ink-2);
+    }
+
+    /* ── Hero Entrance Choreography ─────────────────────────────── */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-head { animation: riseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .stage-controls { animation: riseIn 0.56s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .stage-viewport { animation: riseIn 0.62s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     .stage-caption-text,
     .stage-now {
@@ -647,28 +772,6 @@
 
     .index-list {
       border-top: 1px solid var(--line);
-    }
-
-    .index-row {
-      display: grid;
-      grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
-      gap: 24px;
-      padding: 22px 0;
-      border-bottom: 1px solid var(--line);
-      align-items: baseline;
-    }
-
-    .index-row h3 {
-      margin: 0;
-      font-size: var(--t-body);
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .index-row p {
-      margin: 0;
-      font-size: var(--t-body);
-      color: var(--ink-2);
     }
 
     /* ── Inverted Download Band ─────────────────────────────────── */
@@ -857,8 +960,10 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; transition: none; }
-      .stage-img, .btn-primary, .btn-ghost, .tool-btn, .nav-cta, .site-header, .dl-row, .dl-action, .mode-tab, .mode-slider, .reveal, .stage-caption-text, .stage-now { transition: none; }
+      .stage-img, .stage-tilt, .cinema-hero, .index-row::after, .index-row h3, .btn-primary, .btn-ghost, .tool-btn, .nav-cta, .site-header, .dl-row, .dl-action, .mode-tab, .mode-slider, .reveal, .stage-caption-text, .stage-now { transition: none; }
+      .hero-head, .stage-controls, .stage-viewport { animation: none; }
       .reveal { opacity: 1; transform: none; }
+      .cinema-hero { transform: none; }
     }
   </style>
 </head>
@@ -931,7 +1036,10 @@
         </div>
 
         <div class="stage-viewport" id="stageViewport">
-          <img class="stage-img" id="stageImg" src="screenshots/stage.jpg" alt="Warhol Player Stage view with Joji" width="1800" height="1240">
+          <div class="stage-atmosphere" aria-hidden="true"></div>
+          <div class="stage-tilt" id="stageTilt">
+            <img class="stage-img" id="stageImg" src="screenshots/stage.jpg" alt="Warhol Player Stage view with Joji" width="1800" height="1240">
+          </div>
         </div>
 
         <div class="stage-caption-bar">
@@ -942,6 +1050,16 @@
         </div>
       </div>
     </section>
+
+    <div class="wave-band" aria-hidden="true">
+      <div class="wrap wave-wrap">
+        <canvas class="wave-canvas" id="waveCanvas" height="68"></canvas>
+        <div class="wave-meta">
+          <span data-i18n="wave.left">Проведи курсором по волне</span>
+          <span data-i18n="wave.right">FLAC · DSD · MKV · YouTube · Торренты · AU / VST3 · MCP</span>
+        </div>
+      </div>
+    </div>
 
     <section class="section reveal" id="music">
       <div class="wrap music-grid">
@@ -1034,6 +1152,10 @@
           <div class="index-row">
             <h3 data-i18n="f5.t">Клавиатура и ⌘K</h3>
             <p data-i18n="f5.d">Быстрый поиск по трекам и действиям, точная перемотка по волне и горячие клавиши под любую привычку.</p>
+          </div>
+          <div class="index-row">
+            <h3 data-i18n="f6.t">MCP, Siri и Алиса</h3>
+            <p data-i18n="f6.d">Управляй музыкой голосом или из ИИ-агентов: встроенный MCP для Claude и Cursor, команды Siri и поддержка Яндекс Алисы.</p>
           </div>
         </div>
       </div>
@@ -1178,6 +1300,8 @@
           'mode.vscene': 'Видеосцена',
           'mode.cinema': 'Кино',
           'stage.hint': 'Клавиши 1–6 тоже работают',
+          'wave.left': 'Проведи курсором по волне',
+          'wave.right': 'FLAC · DSD · MKV · YouTube · Торренты · AU / VST3 · MCP',
           'music.title': 'Всё твоё медиа в одной боковой панели',
           'music.body': 'Не нужно прыгать между пятью программами. Открывай локальные папки и CUE-альбомы, добавляй интернет-радио, качай ролики с YouTube и включай раздачи прямо отсюда.',
           'p1.t': 'Торренты без лишних качалок',
@@ -1202,8 +1326,8 @@
           'f4.d': 'Палитра мягко подстраивается под текущий альбом. Плюс две темы на выбор: глубокая тёмная и тёплая бумажная.',
           'f5.t': 'Клавиатура и ⌘K',
           'f5.d': 'Быстрый поиск по трекам и действиям, точная перемотка по волне и горячие клавиши под любую привычку.',
-          'f6.t': 'Свежие версии сами',
-          'f6.d': 'Когда выходит релиз, появляется аккуратная кнопка обновления — клик, и всё уже стоит.',
+          'f6.t': 'MCP, Siri и Алиса',
+          'f6.d': 'Управляй музыкой голосом или из ИИ-агентов: встроенный MCP для Claude и Cursor, команды Siri и поддержка Яндекс Алисы.',
           'dl.title': 'Забирай Warhol Player',
           'dl.lead': 'Бесплатно, без аккаунтов и рекламы. На macOS открой образ DMG и запусти установщик внутри. На Windows просто открой setup.exe.',
           'dl.current': 'Свежая версия:',
@@ -1237,6 +1361,8 @@
           'mode.vscene': 'Video Scene',
           'mode.cinema': 'Cinema',
           'stage.hint': 'Keys 1–6 work too',
+          'wave.left': 'Glide over the waveform',
+          'wave.right': 'FLAC · DSD · MKV · YouTube · Torrents · AU / VST3 · MCP',
           'music.title': 'All your media in one sidebar',
           'music.body': 'Stop jumping between five apps. Open local folders and CUE albums, tune into internet radio, save clips from YouTube and stream torrents right here.',
           'p1.t': 'Built-in torrents',
@@ -1261,8 +1387,8 @@
           'f4.d': 'Surfaces adapt to the current album art. Switch anytime between deep Dark and warm Paper themes.',
           'f5.t': 'Keyboard & ⌘K',
           'f5.d': 'Instant command search, waveform scrubbing and custom shortcuts for everything.',
-          'f6.t': 'Effortless updates',
-          'f6.d': 'When a new version drops, click one button and you are updated.',
+          'f6.t': 'MCP, Siri & Alice',
+          'f6.d': 'Control playback by voice or from AI agents with built-in MCP for Claude and Cursor, Siri Shortcuts and Yandex Alice.',
           'dl.title': 'Get Warhol Player',
           'dl.lead': 'Free, no sign-up and no ads. On macOS, open the DMG and run the installer inside. On Windows, run setup.exe.',
           'dl.current': 'Latest release:',
@@ -1433,6 +1559,115 @@
       applyLang(lang);
       syncAccent();
       requestAnimationFrame(() => moveSlider(true));
+
+      // ── Subtle 3D Perspective Tilt on the Floating Player Window ──
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stageTilt = document.getElementById('stageTilt');
+      if (stageTilt && !reducedMotion) {
+        stageViewport.addEventListener('pointermove', e => {
+          if (e.pointerType !== 'mouse') return;
+          const r = stageViewport.getBoundingClientRect();
+          const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+          const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+          stageTilt.classList.add('tilting');
+          stageTilt.style.transform = 'rotateY(' + (nx * 2.1).toFixed(2) + 'deg) rotateX(' + (-ny * 1.8).toFixed(2) + 'deg)';
+        });
+        stageViewport.addEventListener('pointerleave', () => {
+          stageTilt.classList.remove('tilting');
+          stageTilt.style.transform = 'rotateY(0deg) rotateX(0deg)';
+        });
+      }
+
+      // ── Interactive 60fps Audio Waveform Canvas (auto-pauses off-screen) ──
+      const waveCanvas = document.getElementById('waveCanvas');
+      if (waveCanvas && waveCanvas.getContext) {
+        const ctx = waveCanvas.getContext('2d');
+        let hoverX = -1;
+        let pulseAt = -1;
+        let pulseAge = 99;
+        let waveVisible = true;
+        let rafId = 0;
+
+        function resizeWave() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = waveCanvas.clientWidth || 800;
+          const h = 68;
+          waveCanvas.width = Math.round(w * dpr);
+          waveCanvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeWave();
+        window.addEventListener('resize', resizeWave, { passive: true });
+
+        waveCanvas.addEventListener('pointermove', e => {
+          const r = waveCanvas.getBoundingClientRect();
+          hoverX = (e.clientX - r.left) / r.width;
+        });
+        waveCanvas.addEventListener('pointerleave', () => { hoverX = -1; });
+        waveCanvas.addEventListener('click', e => {
+          const r = waveCanvas.getBoundingClientRect();
+          pulseAt = (e.clientX - r.left) / r.width;
+          pulseAge = 0;
+        });
+
+        function drawWave(ts) {
+          const w = waveCanvas.clientWidth || 800;
+          const h = 68;
+          ctx.clearRect(0, 0, w, h);
+
+          const style = getComputedStyle(document.documentElement);
+          const accent = style.getPropertyValue('--accent').trim() || '#c46d75';
+          const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
+          const baseBar = isPaper ? 'rgba(17, 17, 20, 0.14)' : 'rgba(247, 245, 240, 0.15)';
+
+          const bars = Math.max(42, Math.min(96, Math.floor(w / 12)));
+          const gap = w / bars;
+          const barW = Math.max(2.5, Math.min(4.5, gap * 0.42));
+          const t = reducedMotion ? 0 : ts * 0.0018;
+          if (pulseAge < 2.2) pulseAge += 0.045;
+
+          for (let i = 0; i < bars; i++) {
+            const p = i / (bars - 1);
+            const env = Math.sin(p * Math.PI);
+            const organic = 0.24 + 0.34 * env * (0.55 + 0.45 * Math.sin(i * 0.43 + t) * Math.cos(i * 0.19 - t * 0.7));
+            let boost = 0;
+            if (hoverX >= 0) {
+              const d = Math.abs(p - hoverX);
+              boost += Math.max(0, 1 - d * 6.5) * 0.48;
+            }
+            if (pulseAt >= 0 && pulseAge < 2.2) {
+              const ring = Math.abs(Math.abs(p - pulseAt) - pulseAge * 0.45);
+              boost += Math.max(0, 1 - ring * 14) * (1 - pulseAge / 2.2) * 0.45;
+            }
+            const amp = Math.min(0.95, organic + boost);
+            const bh = Math.max(6, amp * (h - 10));
+            const x = i * gap + (gap - barW) * 0.5;
+            const y = (h - bh) * 0.5;
+
+            const lit = hoverX >= 0 ? p <= hoverX + 0.015 : p <= 0.36;
+            ctx.fillStyle = lit ? accent : baseBar;
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, bh, barW * 0.5);
+            ctx.fill();
+          }
+
+          if (!reducedMotion && waveVisible) {
+            rafId = requestAnimationFrame(drawWave);
+          }
+        }
+
+        if ('IntersectionObserver' in window) {
+          const wio = new IntersectionObserver(entries => {
+            waveVisible = entries[0].isIntersecting;
+            if (waveVisible && !reducedMotion) {
+              cancelAnimationFrame(rafId);
+              rafId = requestAnimationFrame(drawWave);
+            }
+          }, { threshold: 0.05 });
+          wio.observe(waveCanvas);
+        }
+        drawWave(0);
+      }
     })();
   </script>
 </body>
