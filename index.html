@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warhol Player — локальный медиаплеер для macOS и Windows</title>
+  <meta name="description" content="Нативный плеер для музыки и видео на Rust и libmpv. FLAC, ALAC, DSD, MKV, CUE, плагины AU/VST3, Bit-Perfect вывод, торренты и шесть режимов окна.">
+  <meta property="og:title" content="Warhol Player">
+  <meta property="og:description" content="Локальный плеер для музыки и видео на macOS и Windows. Rust, libmpv, FLAC, DSD, MKV, AU/VST3.">
+  <meta property="og:image" content="screenshots/stage.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --surface: #121418;
+      --surface-2: #181b21;
+      --ink: #f3f2ee;
+      --ink-2: #a3a7b0;
+      --ink-3: #6c707a;
+      --line: rgba(243, 242, 238, 0.11);
+      --line-strong: rgba(243, 242, 238, 0.22);
+      --accent: #4d88ff;
+      --accent-ink: #071022;
+      --inv-bg: #f3f2ee;
+      --inv-surface: #e8e6e0;
+      --inv-ink: #0b0c0e;
+      --inv-ink-2: #4c5059;
+      --inv-line: rgba(11, 12, 14, 0.12);
+      --inv-line-strong: rgba(11, 12, 14, 0.26);
+      --frame-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+
+      --font-display: 'Unbounded', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+      /* Strictly 3 type sizes below the hero */
+      --t-h2: clamp(1.5rem, 2.5vw, 2.125rem);
+      --t-body: 1rem;
+      --t-sm: 0.875rem;
+
+      --max: 1240px;
+      --pad: clamp(20px, 4vw, 48px);
+      --radius: 12px;
+      --radius-lg: 18px;
+    }
+
+    html[data-theme="paper"] {
+      --bg: #f3f2ee;
+      --surface: #e8e6e0;
+      --surface-2: #dfddd6;
+      --ink: #111215;
+      --ink-2: #4c5059;
+      --ink-3: #727782;
+      --line: rgba(17, 18, 21, 0.11);
+      --line-strong: rgba(17, 18, 21, 0.24);
+      --accent: #1d5be0;
+      --accent-ink: #ffffff;
+      --inv-bg: #111215;
+      --inv-surface: #1a1c21;
+      --inv-ink: #f3f2ee;
+      --inv-ink-2: #a3a7b0;
+      --inv-line: rgba(243, 242, 238, 0.12);
+      --inv-line-strong: rgba(243, 242, 238, 0.26);
+      --frame-shadow: 0 24px 64px rgba(17, 18, 21, 0.16);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    :focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding-left: var(--pad);
+      padding-right: var(--pad);
+    }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s ease, background-color 0.25s ease;
+    }
+
+    .site-header.scrolled {
+      border-bottom-color: var(--line);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: var(--t-sm);
+      color: var(--ink-2);
+    }
+
+    .nav-links a {
+      white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .tool-btn:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+      background: var(--surface);
+    }
+
+    .nav-cta {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      transition: opacity 0.16s ease;
+    }
+
+    .nav-cta:hover {
+      opacity: 0.86;
+    }
+
+    /* ── Asymmetric Editorial Hero ──────────────────────────────── */
+    .hero {
+      padding: clamp(44px, 6.5vw, 84px) 0 clamp(48px, 6vw, 80px);
+    }
+
+    .hero-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: end;
+      margin-bottom: clamp(32px, 4.5vw, 52px);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(2.25rem, 5.2vw, 4.35rem);
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+      max-width: 14ch;
+    }
+
+    .hero-aside {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 22px;
+      padding-bottom: 4px;
+    }
+
+    .hero-lead {
+      margin: 0;
+      font-size: var(--t-body);
+      color: var(--ink-2);
+      max-width: 38ch;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 46px;
+      padding: 0 22px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: var(--t-body);
+      font-weight: 500;
+      white-space: nowrap;
+      transition: filter 0.16s ease, transform 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-link {
+      font-size: var(--t-sm);
+      font-weight: 500;
+      color: var(--ink-2);
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--line-strong);
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-link:hover {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+    }
+
+    /* ── Interactive Live Stage ─────────────────────────────────── */
+    .stage-shell {
+      border-top: 1px solid var(--line);
+      padding-top: 20px;
+    }
+
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 8px;
+      font-size: var(--t-sm);
+      font-weight: 500;
+      color: var(--ink-2);
+      border: 1px solid transparent;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mode-tab:hover {
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .mode-tab.active {
+      color: var(--ink);
+      background: var(--surface);
+      border-color: var(--line-strong);
+    }
+
+    .mode-key {
+      font-size: var(--t-sm);
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .mode-tab.active .mode-key {
+      color: var(--accent);
+    }
+
+    .stage-hint {
+      font-size: var(--t-sm);
+      color: var(--ink-3);
+    }
+
+    .stage-viewport {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #060709;
+      border: 1px solid var(--line);
+      box-shadow: var(--frame-shadow);
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-viewport.is-compact {
+      padding: clamp(28px, 6vw, 72px);
+      background: var(--surface);
+    }
+
+    .stage-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      opacity: 1;
+      transition: opacity 0.22s ease;
+    }
+
+    .stage-viewport.is-compact .stage-img {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .stage-img.fading {
+      opacity: 0;
+    }
+
+    .stage-caption-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      padding-top: 16px;
+      font-size: var(--t-sm);
+    }
+
+    .stage-caption-text {
+      margin: 0;
+      color: var(--ink-2);
+      max-width: 66ch;
+    }
+
+    .stage-counter {
+      color: var(--ink-3);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── Sections Common ────────────────────────────────────────── */
+    .section {
+      padding: clamp(64px, 9vw, 120px) 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--t-h2);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .section p {
+      margin: 0;
+      font-size: var(--t-body);
+      color: var(--ink-2);
+      line-height: 1.62;
+    }
+
+    /* ── Sound Section (Asymmetric 5 / 7 Editorial Split) ───────── */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .sound-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .spec-mini {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+    }
+
+    .spec-mini-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: var(--t-sm);
+    }
+
+    .spec-mini-row dt {
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .spec-mini-row dd {
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .shot-frame {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #060709;
+      box-shadow: var(--frame-shadow);
+    }
+
+    .shot-frame img {
+      width: 100%;
+      display: block;
+    }
+
+    /* ── Video Section (Widescreen Cinema + Asymmetric Diptych) ─── */
+    .cinema-hero {
+      margin-bottom: clamp(24px, 3.5vw, 40px);
+    }
+
+    .cinema-meta {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(20px, 4vw, 64px);
+      align-items: start;
+      margin-top: clamp(24px, 3vw, 36px);
+      margin-bottom: clamp(40px, 5vw, 64px);
+    }
+
+    .cinema-meta h2 {
+      margin: 0;
+    }
+
+    .diptych {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(20px, 2.8vw, 32px);
+      align-items: start;
+    }
+
+    .diptych-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .diptych-compact-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(32px, 4.5vw, 56px) clamp(20px, 2.8vw, 32px);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .diptych-compact-stage img {
+      border-radius: 10px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+    }
+
+    .diptych-caption {
+      font-size: var(--t-sm);
+      color: var(--ink-2);
+    }
+
+    /* ── Swiss Capabilities Index ───────────────────────────────── */
+    .index-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .index-sticky {
+      position: sticky;
+      top: 96px;
+    }
+
+    .index-list {
+      border-top: 1px solid var(--line);
+    }
+
+    .index-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 210px) minmax(0, 1fr);
+      gap: 24px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: baseline;
+    }
+
+    .index-row h3 {
+      margin: 0;
+      font-size: var(--t-body);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .index-row p {
+      margin: 0;
+      font-size: var(--t-body);
+      color: var(--ink-2);
+    }
+
+    /* ── Inverted Download Band ─────────────────────────────────── */
+    .download-band {
+      background: var(--inv-bg);
+      color: var(--inv-ink);
+      padding: clamp(64px, 8vw, 112px) 0;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .download-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .download-band h2 {
+      margin: 0 0 16px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--t-h2);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .download-band p {
+      margin: 0 0 24px;
+      color: var(--inv-ink-2);
+      font-size: var(--t-body);
+      max-width: 40ch;
+    }
+
+    .download-meta-line {
+      font-size: var(--t-sm);
+      color: var(--inv-ink-2);
+      margin-bottom: 0;
+    }
+
+    .download-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px;
+      border: 1px solid var(--inv-line);
+      border-radius: 12px;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .dl-row:hover {
+      background: var(--inv-surface);
+      border-color: var(--inv-line-strong);
+    }
+
+    .dl-row.recommended {
+      background: var(--inv-surface);
+      border-color: var(--inv-line-strong);
+    }
+
+    .dl-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dl-title {
+      font-size: var(--t-body);
+      font-weight: 600;
+      color: var(--inv-ink);
+    }
+
+    .dl-sub {
+      font-size: var(--t-sm);
+      color: var(--inv-ink-2);
+    }
+
+    .dl-action {
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--inv-ink);
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--inv-line-strong);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .dl-row.recommended .dl-action,
+    .dl-row:hover .dl-action {
+      background: var(--inv-ink);
+      color: var(--inv-bg);
+      border-color: var(--inv-ink);
+    }
+
+    .download-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 22px;
+      font-size: var(--t-sm);
+      color: var(--inv-ink-2);
+    }
+
+    .download-foot a {
+      color: var(--inv-ink);
+      border-bottom: 1px solid var(--inv-line-strong);
+      padding-bottom: 2px;
+      transition: opacity 0.16s ease;
+    }
+
+    .download-foot a:hover {
+      opacity: 0.72;
+    }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 0;
+      font-size: var(--t-sm);
+      color: var(--ink-3);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--ink-2);
+      transition: color 0.16s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
+    /* ── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .hero-head { grid-template-columns: 1fr; align-items: start; }
+      .sound-grid,
+      .cinema-meta,
+      .diptych,
+      .index-grid,
+      .download-grid {
+        grid-template-columns: 1fr;
+      }
+      .index-sticky { position: static; }
+      .stage-hint { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .nav-bar { height: 60px; }
+      .nav-cta { display: none; }
+      .hero { padding-top: 28px; }
+      .hero h1 { font-size: clamp(1.95rem, 9vw, 2.6rem); }
+      .stage-viewport { aspect-ratio: 4 / 3; }
+      .spec-mini-row { grid-template-columns: 1fr; gap: 4px; }
+      .index-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; }
+      .dl-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .dl-action { width: 100%; text-align: center; }
+      .stage-caption-bar { flex-direction: column; gap: 6px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; transition: none; }
+      .stage-img, .btn-primary, .site-header, .dl-row, .dl-action { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header" id="siteHeader">
+    <div class="wrap nav-bar">
+      <a class="brand" href="#top" aria-label="Warhol Player">
+        <img src="assets/icon.png" alt="" width="26" height="26">
+        <span>Warhol Player</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#views" data-i18n="nav.views">Режимы</a>
+        <a href="#sound" data-i18n="nav.sound">Звук</a>
+        <a href="#video" data-i18n="nav.video">Видео</a>
+        <a href="#capabilities" data-i18n="nav.caps">Возможности</a>
+        <a href="#download" data-i18n="nav.download">Скачать</a>
+      </nav>
+
+      <div class="nav-tools">
+        <button class="tool-btn" id="themeBtn" type="button" aria-label="Toggle theme">
+          <span id="themeLabel">Paper</span>
+        </button>
+        <button class="tool-btn" id="langBtn" type="button" aria-label="Switch language">EN</button>
+        <a class="nav-cta" href="#download" data-i18n="nav.cta">Скачать</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="views">
+      <div class="wrap">
+        <div class="hero-head">
+          <h1 data-i18n="hero.title">Локальный плеер для музыки и кино</h1>
+          <div class="hero-aside">
+            <p class="hero-lead" data-i18n="hero.lead">
+              Нативное приложение на Rust и libmpv для macOS и Windows. FLAC, DSD, MKV, CUE, плагины AU/VST3 и шесть режимов окна, которые подстраиваются под обложку.
+            </p>
+            <div class="hero-actions">
+              <a class="btn-primary" href="#download" id="heroDownloadBtn">
+                <span data-i18n="hero.cta">Скачать</span>
+                <span class="ver-tag">0.2.17</span>
+              </a>
+              <a class="btn-link" href="https://github.com/andreysuperfly/warhol-player-releases/releases" target="_blank" rel="noopener" data-i18n="hero.releases">История релизов</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-shell">
+          <div class="stage-controls">
+            <div class="mode-tabs" role="tablist" aria-label="Player views">
+              <button class="mode-tab active" role="tab" aria-selected="true" data-mode="0" type="button">
+                <span class="mode-key">1</span><span data-i18n="mode.stage">Сцена</span>
+              </button>
+              <button class="mode-tab" role="tab" aria-selected="false" data-mode="1" type="button">
+                <span class="mode-key">2</span><span data-i18n="mode.list">Список</span>
+              </button>
+              <button class="mode-tab" role="tab" aria-selected="false" data-mode="2" type="button">
+                <span class="mode-key">3</span><span data-i18n="mode.folders">Папки</span>
+              </button>
+              <button class="mode-tab" role="tab" aria-selected="false" data-mode="3" type="button">
+                <span class="mode-key">4</span><span data-i18n="mode.compact">Компакт</span>
+              </button>
+              <button class="mode-tab" role="tab" aria-selected="false" data-mode="4" type="button">
+                <span class="mode-key">5</span><span data-i18n="mode.vscene">Видеосцена</span>
+              </button>
+              <button class="mode-tab" role="tab" aria-selected="false" data-mode="5" type="button">
+                <span class="mode-key">6</span><span data-i18n="mode.cinema">Кино</span>
+              </button>
+            </div>
+            <span class="stage-hint" data-i18n="stage.hint">Клавиши 1–6 переключают вид</span>
+          </div>
+
+          <div class="stage-viewport" id="stageViewport">
+            <img class="stage-img" id="stageImg" src="screenshots/stage.jpg" alt="Warhol Player Stage view" width="1680" height="1050">
+          </div>
+
+          <div class="stage-caption-bar">
+            <p class="stage-caption-text" id="stageCaption" data-i18n="cap.stage">
+              Крупная обложка, кликабельная волна трека, управление и плейлист в одном окне. Палитра интерфейса собирается из цветов текущей обложки.
+            </p>
+            <span class="stage-counter" id="stageCounter">1 / 6</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sound">
+      <div class="wrap sound-grid">
+        <div class="sound-copy">
+          <div>
+            <h2 data-i18n="sound.title">Звук без компромиссов и лишнего шума</h2>
+            <p data-i18n="sound.body">
+              Warhol воспроизводит локальные коллекции напрямую через libmpv: от MP3 и FLAC до 24-bit WAV, ALAC, образов SACD/DSD и многотрековых CUE-листов. Встроенный параметрический эквалайзер, цепочка эффектов и поддержка системных плагинов Audio Unit и VST3 работают в реальном времени.
+            </p>
+          </div>
+          <dl class="spec-mini">
+            <div class="spec-mini-row">
+              <dt data-i18n="sound.k1">Вывод</dt>
+              <dd data-i18n="sound.v1">Bit-Perfect / Exclusive mode, выбор аудиоустройства</dd>
+            </div>
+            <div class="spec-mini-row">
+              <dt data-i18n="sound.k2">Обработка</dt>
+              <dd data-i18n="sound.v2">Параметрический эквалайзер, плагины AU и VST3, громкость ReplayGain</dd>
+            </div>
+            <div class="spec-mini-row">
+              <dt data-i18n="sound.k3">Источники</dt>
+              <dd data-i18n="sound.v3">Папки на диске, плейлисты, CUE, интернет-радио и раздачи</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="shot-frame">
+          <img src="screenshots/folders.jpg" alt="Warhol Player Folders sidebar view" loading="lazy" width="1680" height="1050">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="video">
+      <div class="wrap">
+        <div class="shot-frame cinema-hero">
+          <img src="screenshots/cinema.jpg" alt="Warhol Player Cinema fullscreen video view" loading="lazy" width="1680" height="1050">
+        </div>
+
+        <div class="cinema-meta">
+          <h2 data-i18n="video.title">Кино в полный экран и видео над плейлистом</h2>
+          <p data-i18n="video.body">
+            Один и тот же движок открывает MKV, MP4, WebM и MOV с аппаратными декодерами, переключением звуковых дорожек и субтитров. В режиме Кино интерфейс прячется сам и появляется при движении мыши. В Видеосцене ролик идёт сверху, а очередь воспроизведения остаётся под рукой.
+          </p>
+        </div>
+
+        <div class="diptych">
+          <div class="diptych-card">
+            <div class="shot-frame">
+              <img src="screenshots/video-scene.jpg" alt="Warhol Player Video Scene view" loading="lazy" width="1680" height="1050">
+            </div>
+            <span class="diptych-caption" data-i18n="video.cap1">Видеосцена: высоту видео можно менять прямо за нижний край.</span>
+          </div>
+
+          <div class="diptych-card">
+            <div class="diptych-compact-stage">
+              <img src="screenshots/compact.jpg" alt="Warhol Player Compact bar view" loading="lazy" width="1040" height="220">
+            </div>
+            <span class="diptych-caption" data-i18n="video.cap2">Компактная полоса с волной и обложкой поверх рабочих окон.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="capabilities">
+      <div class="wrap index-grid">
+        <div class="index-sticky">
+          <h2 data-i18n="caps.title">Возможности</h2>
+          <p data-i18n="caps.lead">
+            Никакого Electron и встроенного браузера. Быстрый старт, мало памяти и прямой контроль с клавиатуры.
+          </p>
+        </div>
+
+        <div class="index-list">
+          <div class="index-row">
+            <h3 data-i18n="c1.t">Форматы</h3>
+            <p data-i18n="c1.d">FLAC, ALAC, WAV, AIFF, MP3, AAC, Opus, Ogg, APE, DSD/DSF/DFF, CUE-листы, MKV, MP4, MOV, AVI, WebM и потоковое радио.</p>
+          </div>
+          <div class="index-row">
+            <h3 data-i18n="c2.t">Адаптивная палитра</h3>
+            <p data-i18n="c2.d">Фон и акценты мягко подстраиваются под обложку альбома с размытием Dual Kawase. Доступны тёмная и светлая бумажная темы.</p>
+          </div>
+          <div class="index-row">
+            <h3 data-i18n="c3.t">Волна и перемотка</h3>
+            <p data-i18n="c3.d">Кликабельная осциллограмма трека, точная покадровая и секундная перемотка с клавиатуры без рассинхронизации.</p>
+          </div>
+          <div class="index-row">
+            <h3 data-i18n="c4.t">Библиотека и файлы</h3>
+            <p data-i18n="c4.d">Боковая панель с папками, плейлистами, загрузками, записями, торрентами и радио. Перетаскивание файлов прямо в окно.</p>
+          </div>
+          <div class="index-row">
+            <h3 data-i18n="c5.t">Клавиатура и ⌘K</h3>
+            <p data-i18n="c5.d">Палитра команд для мгновенного поиска по трекам и действиям, настраиваемые горячие клавиши и быстрое переключение режимов.</p>
+          </div>
+          <div class="index-row">
+            <h3 data-i18n="c6.t">Обновления</h3>
+            <p data-i18n="c6.d">Встроенная проверка релизов с криптографической проверкой подписи Ed25519 и установкой в один клик.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="download-band" id="download">
+      <div class="wrap download-grid">
+        <div>
+          <h2 data-i18n="dl.title">Скачать Warhol Player</h2>
+          <p data-i18n="dl.lead">
+            Бесплатно, без регистрации и телеметрии. На macOS откройте образ DMG и запустите установщик PKG внутри. На Windows запустите setup.exe.
+          </p>
+          <p class="download-meta-line">
+            <span data-i18n="dl.current">Актуальный релиз:</span>
+            <strong id="releaseVersion">v0.2.17</strong>
+          </p>
+        </div>
+
+        <div>
+          <div class="download-rows">
+            <a class="dl-row" id="dlMacArm" href="https://github.com/andreysuperfly/warhol-player-releases/releases/download/v0.2.17/Warhol-Player-0.2.17.dmg">
+              <div class="dl-info">
+                <span class="dl-title" data-i18n="dl.arm.t">macOS (Apple Silicon)</span>
+                <span class="dl-sub" data-i18n="dl.arm.s">M1, M2, M3, M4 · образ DMG</span>
+              </div>
+              <span class="dl-action" data-i18n="dl.btn">Скачать .dmg</span>
+            </a>
+
+            <a class="dl-row" id="dlMacIntel" href="https://github.com/andreysuperfly/warhol-player-releases/releases/download/v0.2.17/Warhol-Player-0.2.17-Intel.dmg">
+              <div class="dl-info">
+                <span class="dl-title" data-i18n="dl.intel.t">macOS (Intel)</span>
+                <span class="dl-sub" data-i18n="dl.intel.s">x86_64 · образ DMG</span>
+              </div>
+              <span class="dl-action" data-i18n="dl.btn">Скачать .dmg</span>
+            </a>
+
+            <a class="dl-row" id="dlWin" href="https://github.com/andreysuperfly/warhol-player-releases/releases/download/v0.2.17/Warhol-Player-0.2.17-setup.exe">
+              <div class="dl-info">
+                <span class="dl-title" data-i18n="dl.win.t">Windows</span>
+                <span class="dl-sub" data-i18n="dl.win.s">Windows 10 / 11 (64-bit) · установщик EXE</span>
+              </div>
+              <span class="dl-action" data-i18n="dl.btnWin">Скачать .exe</span>
+            </a>
+          </div>
+
+          <div class="download-foot">
+            <span data-i18n="dl.note">Обновления подписаны ключом Ed25519</span>
+            <a href="https://github.com/andreysuperfly/warhol-player-releases/releases" target="_blank" rel="noopener" data-i18n="dl.all">Все релизы на GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Warhol Player</span>
+      <div class="footer-links">
+        <a href="https://github.com/andreysuperfly/warhol-player-releases" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://t.me/warhol_player" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://boosty.to/warholplayer" target="_blank" rel="noopener">Boosty</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const MODES = [
+        {
+          src: 'screenshots/stage.jpg',
+          compact: false,
+          ru: 'Крупная обложка, кликабельная волна трека, управление и плейлист в одном окне. Палитра интерфейса собирается из цветов текущей обложки.',
+          en: 'Large cover art, clickable track waveform, controls and playlist in one window. Interface colors adapt to the current artwork.'
+        },
+        {
+          src: 'screenshots/list.jpg',
+          compact: false,
+          ru: 'Только список треков с аккуратной нижней панелью управления. Максимум места для больших альбомов и папок.',
+          en: 'Just the track list with the transport bar docked at the bottom. Maximum vertical room for large libraries.'
+        },
+        {
+          src: 'screenshots/folders.jpg',
+          compact: false,
+          ru: 'Боковая панель с плейлистами, локальными папками, загрузками, записями, торрентами и интернет-радио.',
+          en: 'Sidebar with playlists, local music folders, downloads, recordings, torrents and internet radio.'
+        },
+        {
+          src: 'screenshots/compact.jpg',
+          compact: true,
+          ru: 'Тонкая полоса с обложкой, кнопками и волной. Не мешает работе и держит плеер всегда под рукой.',
+          en: 'A slim bar with artwork, controls and waveform. Stays out of the way while keeping playback within reach.'
+        },
+        {
+          src: 'screenshots/video-scene.jpg',
+          compact: false,
+          ru: 'Видео сверху, плейлист снизу. Нижнюю границу кадра можно свободно тянуть мышью.',
+          en: 'Video on top and the queue right below. Drag the bottom edge of the frame to resize it smoothly.'
+        },
+        {
+          src: 'screenshots/cinema.jpg',
+          compact: false,
+          ru: 'Видео занимает всё окно без рамок. Панель управления появляется только при движении мыши.',
+          en: 'Edge-to-edge playback with zero chrome. Controls appear only when you move the pointer.'
+        }
+      ];
+
+      const DICT = {
+        ru: {
+          'nav.views': 'Режимы',
+          'nav.sound': 'Звук',
+          'nav.video': 'Видео',
+          'nav.caps': 'Возможности',
+          'nav.download': 'Скачать',
+          'nav.cta': 'Скачать',
+          'hero.title': 'Локальный плеер для музыки и кино',
+          'hero.lead': 'Нативное приложение на Rust и libmpv для macOS и Windows. FLAC, DSD, MKV, CUE, плагины AU/VST3 и шесть режимов окна, которые подстраиваются под обложку.',
+          'hero.cta': 'Скачать',
+          'hero.releases': 'История релизов',
+          'mode.stage': 'Сцена',
+          'mode.list': 'Список',
+          'mode.folders': 'Папки',
+          'mode.compact': 'Компакт',
+          'mode.vscene': 'Видеосцена',
+          'mode.cinema': 'Кино',
+          'stage.hint': 'Клавиши 1–6 переключают вид',
+          'sound.title': 'Звук без компромиссов и лишнего шума',
+          'sound.body': 'Warhol воспроизводит локальные коллекции напрямую через libmpv: от MP3 и FLAC до 24-bit WAV, ALAC, образов SACD/DSD и многотрековых CUE-листов. Встроенный параметрический эквалайзер, цепочка эффектов и поддержка системных плагинов Audio Unit и VST3 работают в реальном времени.',
+          'sound.k1': 'Вывод',
+          'sound.v1': 'Bit-Perfect / Exclusive mode, выбор аудиоустройства',
+          'sound.k2': 'Обработка',
+          'sound.v2': 'Параметрический эквалайзер, плагины AU и VST3, громкость ReplayGain',
+          'sound.k3': 'Источники',
+          'sound.v3': 'Папки на диске, плейлисты, CUE, интернет-радио и раздачи',
+          'video.title': 'Кино в полный экран и видео над плейлистом',
+          'video.body': 'Один и тот же движок открывает MKV, MP4, WebM и MOV с аппаратными декодерами, переключением звуковых дорожек и субтитров. В режиме Кино интерфейс прячется сам и появляется при движении мыши. В Видеосцене ролик идёт сверху, а очередь воспроизведения остаётся под рукой.',
+          'video.cap1': 'Видеосцена: высоту видео можно менять прямо за нижний край.',
+          'video.cap2': 'Компактная полоса с волной и обложкой поверх рабочих окон.',
+          'caps.title': 'Возможности',
+          'caps.lead': 'Никакого Electron и встроенного браузера. Быстрый старт, мало памяти и прямой контроль с клавиатуры.',
+          'c1.t': 'Форматы',
+          'c1.d': 'FLAC, ALAC, WAV, AIFF, MP3, AAC, Opus, Ogg, APE, DSD/DSF/DFF, CUE-листы, MKV, MP4, MOV, AVI, WebM и потоковое радио.',
+          'c2.t': 'Адаптивная палитра',
+          'c2.d': 'Фон и акценты мягко подстраиваются под обложку альбома с размытием Dual Kawase. Доступны тёмная и светлая бумажная темы.',
+          'c3.t': 'Волна и перемотка',
+          'c3.d': 'Кликабельная осциллограмма трека, точная покадровая и секундная перемотка с клавиатуры без рассинхронизации.',
+          'c4.t': 'Библиотека и файлы',
+          'c4.d': 'Боковая панель с папками, плейлистами, загрузками, записями, торрентами и радио. Перетаскивание файлов прямо в окно.',
+          'c5.t': 'Клавиатура и ⌘K',
+          'c5.d': 'Палитра команд для мгновенного поиска по трекам и действиям, настраиваемые горячие клавиши и быстрое переключение режимов.',
+          'c6.t': 'Обновления',
+          'c6.d': 'Встроенная проверка релизов с криптографической проверкой подписи Ed25519 и установкой в один клик.',
+          'dl.title': 'Скачать Warhol Player',
+          'dl.lead': 'Бесплатно, без регистрации и телеметрии. На macOS откройте образ DMG и запустите установщик PKG внутри. На Windows запустите setup.exe.',
+          'dl.current': 'Актуальный релиз:',
+          'dl.arm.t': 'macOS (Apple Silicon)',
+          'dl.arm.s': 'M1, M2, M3, M4 · образ DMG',
+          'dl.intel.t': 'macOS (Intel)',
+          'dl.intel.s': 'x86_64 · образ DMG',
+          'dl.win.t': 'Windows',
+          'dl.win.s': 'Windows 10 / 11 (64-bit) · установщик EXE',
+          'dl.btn': 'Скачать .dmg',
+          'dl.btnWin': 'Скачать .exe',
+          'dl.note': 'Обновления подписаны ключом Ed25519',
+          'dl.all': 'Все релизы на GitHub'
+        },
+        en: {
+          'nav.views': 'Views',
+          'nav.sound': 'Sound',
+          'nav.video': 'Video',
+          'nav.caps': 'Capabilities',
+          'nav.download': 'Download',
+          'nav.cta': 'Download',
+          'hero.title': 'Local player for music and film',
+          'hero.lead': 'Native Rust and libmpv app for macOS and Windows. FLAC, DSD, MKV, CUE, AU/VST3 plugins and six window layouts that adapt to your artwork.',
+          'hero.cta': 'Download',
+          'hero.releases': 'Release history',
+          'mode.stage': 'Stage',
+          'mode.list': 'List',
+          'mode.folders': 'Folders',
+          'mode.compact': 'Compact',
+          'mode.vscene': 'Video Scene',
+          'mode.cinema': 'Cinema',
+          'stage.hint': 'Press 1–6 to switch views',
+          'sound.title': 'Uncompressed audio without the bloat',
+          'sound.body': 'Warhol plays local libraries directly through libmpv: from MP3 and FLAC to 24-bit WAV, ALAC, SACD/DSD images and multi-track CUE sheets. Parametric EQ, effects chain and system Audio Unit / VST3 plugins run in real time.',
+          'sound.k1': 'Output',
+          'sound.v1': 'Bit-Perfect / Exclusive mode, direct audio device selection',
+          'sound.k2': 'Processing',
+          'sound.v2': 'Parametric equalizer, AU and VST3 plugins, ReplayGain',
+          'sound.k3': 'Sources',
+          'sound.v3': 'Local folders, playlists, CUE sheets, internet radio and torrents',
+          'video.title': 'Full-frame cinema and video over queue',
+          'video.body': 'The same engine opens MKV, MP4, WebM and MOV with hardware decoding, audio track and subtitle switching. Cinema hides every control until you move the mouse. Video Scene keeps the playlist directly beneath the frame.',
+          'video.cap1': 'Video Scene: drag the bottom edge of the video to resize freely.',
+          'video.cap2': 'Compact strip with artwork and waveform floating above other windows.',
+          'caps.title': 'Capabilities',
+          'caps.lead': 'No Electron and no embedded browser. Instant launch, low memory footprint and full keyboard control.',
+          'c1.t': 'Formats',
+          'c1.d': 'FLAC, ALAC, WAV, AIFF, MP3, AAC, Opus, Ogg, APE, DSD/DSF/DFF, CUE sheets, MKV, MP4, MOV, AVI, WebM and streaming radio.',
+          'c2.t': 'Adaptive palette',
+          'c2.d': 'Surfaces and accents follow the current album cover with Dual Kawase blur. Includes both Dark and warm Paper themes.',
+          'c3.t': 'Waveform & seek',
+          'c3.d': 'Clickable track waveform and accurate keyboard seeking without timeline drift.',
+          'c4.t': 'Library & files',
+          'c4.d': 'Sidebar for folders, playlists, downloads, recordings, torrents and radio. Drop any file or folder straight onto the window.',
+          'c5.t': 'Keyboard & ⌘K',
+          'c5.d': 'Command palette for instant track and action search, custom shortcuts and one-key layout switching.',
+          'c6.t': 'Signed updates',
+          'c6.d': 'Built-in update checker verified with Ed25519 signatures and one-click installation.',
+          'dl.title': 'Download Warhol Player',
+          'dl.lead': 'Free, no account and no telemetry. On macOS, open the DMG and run the PKG installer inside. On Windows, run setup.exe.',
+          'dl.current': 'Current release:',
+          'dl.arm.t': 'macOS (Apple Silicon)',
+          'dl.arm.s': 'M1, M2, M3, M4 · DMG disk image',
+          'dl.intel.t': 'macOS (Intel)',
+          'dl.intel.s': 'x86_64 · DMG disk image',
+          'dl.win.t': 'Windows',
+          'dl.win.s': 'Windows 10 / 11 (64-bit) · EXE installer',
+          'dl.btn': 'Download .dmg',
+          'dl.btnWin': 'Download .exe',
+          'dl.note': 'Updates are signed with Ed25519',
+          'dl.all': 'All releases on GitHub'
+        }
+      };
+
+      let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru';
+      let activeMode = 0;
+
+      const header = document.getElementById('siteHeader');
+      const stageImg = document.getElementById('stageImg');
+      const stageViewport = document.getElementById('stageViewport');
+      const stageCaption = document.getElementById('stageCaption');
+      const stageCounter = document.getElementById('stageCounter');
+      const tabs = Array.from(document.querySelectorAll('.mode-tab'));
+      const langBtn = document.getElementById('langBtn');
+      const themeBtn = document.getElementById('themeBtn');
+      const themeLabel = document.getElementById('themeLabel');
+
+      // Preload all 6 screenshots for instant switching
+      MODES.forEach(m => { const i = new Image(); i.src = m.src; });
+
+      function setMode(idx) {
+        if (idx < 0 || idx >= MODES.length) return;
+        activeMode = idx;
+        const m = MODES[idx];
+
+        tabs.forEach((t, i) => {
+          const on = i === idx;
+          t.classList.toggle('active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+
+        stageImg.classList.add('fading');
+        setTimeout(() => {
+          stageViewport.classList.toggle('is-compact', m.compact);
+          stageImg.src = m.src;
+          stageCaption.textContent = m[lang];
+          stageCounter.textContent = (idx + 1) + ' / ' + MODES.length;
+          stageImg.classList.remove('fading');
+        }, 110);
+      }
+
+      function applyLang(nextLang) {
+        lang = nextLang;
+        document.documentElement.lang = lang;
+        langBtn.textContent = lang === 'ru' ? 'EN' : 'RU';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (DICT[lang][key]) el.textContent = DICT[lang][key];
+        });
+        stageCaption.textContent = MODES[activeMode][lang];
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeLabel.textContent = theme === 'dark' ? 'Paper' : 'Dark';
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => setMode(Number(tab.dataset.mode)));
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const n = Number(e.key);
+        if (n >= 1 && n <= 6) {
+          setMode(n - 1);
+        }
+      });
+
+      langBtn.addEventListener('click', () => applyLang(lang === 'ru' ? 'en' : 'ru'));
+
+      themeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'paper' : 'dark');
+      });
+
+      window.addEventListener('scroll', () => {
+        header.classList.toggle('scrolled', window.scrollY > 12);
+      }, { passive: true });
+
+      // Subtle OS highlight on download rows
+      const ua = navigator.userAgent || '';
+      if (/Win/i.test(ua)) {
+        document.getElementById('dlWin').classList.add('recommended');
+      } else {
+        document.getElementById('dlMacArm').classList.add('recommended');
+      }
+
+      // Live latest release resolution from GitHub API
+      fetch('https://api.github.com/repos/andreysuperfly/warhol-player-releases/releases/latest')
+        .then(r => r.ok ? r.json() : null)
+        .then(rel => {
+          if (!rel || !rel.tag_name || !Array.isArray(rel.assets)) return;
+          const ver = rel.tag_name.replace(/^v/, '');
+          document.getElementById('releaseVersion').textContent = rel.tag_name;
+          document.querySelectorAll('.ver-tag').forEach(el => { el.textContent = ver; });
+
+          const findAsset = pred => rel.assets.find(a => pred(a.name));
+          const arm = findAsset(n => n.endsWith('.dmg') && !n.includes('Intel'));
+          const intel = findAsset(n => n.endsWith('-Intel.dmg'));
+          const win = findAsset(n => n.endsWith('setup.exe'));
+          if (arm) document.getElementById('dlMacArm').href = arm.browser_download_url;
+          if (intel) document.getElementById('dlMacIntel').href = intel.browser_download_url;
+          if (win) document.getElementById('dlWin').href = win.browser_download_url;
+        })
+        .catch(() => {});
+
+      applyLang(lang);
+    })();
+  </script>
+</body>
+</html>
