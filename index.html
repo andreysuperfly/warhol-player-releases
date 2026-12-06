@@ -458,7 +458,7 @@
       justify-content: center;
       width: 100%;
       height: 100%;
-      border-radius: 16px;
+      border-radius: 10px;
       transform-style: preserve-3d;
       will-change: transform;
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -477,7 +477,7 @@
       height: auto;
       max-width: 100%;
       max-height: 100%;
-      border-radius: 16px;
+      border-radius: 10px;
       object-fit: contain;
       object-position: center;
       box-shadow: 0 38px 96px rgba(0, 0, 0, 0.62), 0 8px 24px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -491,7 +491,7 @@
     }
 
     .stage-viewport.is-compact .stage-img {
-      border-radius: 14px;
+      border-radius: 10px;
     }
 
     .stage-img.fading {
@@ -661,7 +661,7 @@
     }
 
     .shot-frame {
-      border-radius: 16px;
+      border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--line);
       background: #070709;
@@ -944,14 +944,31 @@
       .stage-hint { display: none; }
     }
 
+    .mode-capsule::-webkit-scrollbar {
+      display: none;
+    }
+
     @media (max-width: 600px) {
       .nav-bar { height: 60px; }
       .nav-cta { display: none; }
       .hero { padding-top: 28px; }
       .hero h1 { font-size: clamp(1.95rem, 9vw, 2.6rem); }
-      .mode-capsule { border-radius: 18px; width: 100%; justify-content: space-between; }
-      .mode-tab { flex: 1 1 30%; padding: 0 10px; text-align: center; }
+      .mode-capsule {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        max-width: 100%;
+        border-radius: 999px;
+      }
+      .mode-tab {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 0 15px;
+      }
+      .stage-img, .stage-tilt, .shot-frame { border-radius: 8px; }
       .stage-viewport { aspect-ratio: 4 / 3; }
+      .wave-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
       .index-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; }
       .dl-row { flex-direction: column; align-items: flex-start; gap: 12px; }
       .dl-action { width: 100%; text-align: center; }
@@ -1055,7 +1072,7 @@
       <div class="wrap wave-wrap">
         <canvas class="wave-canvas" id="waveCanvas" height="68"></canvas>
         <div class="wave-meta">
-          <span data-i18n="wave.left">Проведи курсором по волне</span>
+          <span data-i18n="wave.left">Потяни волну</span>
           <span data-i18n="wave.right">FLAC · DSD · MKV · YouTube · Торренты · AU / VST3 · MCP</span>
         </div>
       </div>
@@ -1166,7 +1183,7 @@
         <div>
           <h2 data-i18n="dl.title">Забирай Warhol Player</h2>
           <p data-i18n="dl.lead">
-            Бесплатно, без аккаунтов и рекламы. На macOS открой образ DMG и запусти установщик внутри. На Windows просто открой setup.exe.
+            На macOS открой образ DMG и запусти установщик внутри. На Windows просто открой setup.exe.
           </p>
           <p class="download-meta-line">
             <span data-i18n="dl.current">Свежая версия:</span>
@@ -1300,7 +1317,7 @@
           'mode.vscene': 'Видеосцена',
           'mode.cinema': 'Кино',
           'stage.hint': 'Клавиши 1–6 тоже работают',
-          'wave.left': 'Проведи курсором по волне',
+          'wave.left': 'Потяни волну',
           'wave.right': 'FLAC · DSD · MKV · YouTube · Торренты · AU / VST3 · MCP',
           'music.title': 'Всё твоё медиа в одной боковой панели',
           'music.body': 'Не нужно прыгать между пятью программами. Открывай локальные папки и CUE-альбомы, добавляй интернет-радио, качай ролики с YouTube и включай раздачи прямо отсюда.',
@@ -1329,7 +1346,7 @@
           'f6.t': 'MCP, Siri и Алиса',
           'f6.d': 'Управляй музыкой голосом или из ИИ-агентов: встроенный MCP для Claude и Cursor, команды Siri и поддержка Яндекс Алисы.',
           'dl.title': 'Забирай Warhol Player',
-          'dl.lead': 'Бесплатно, без аккаунтов и рекламы. На macOS открой образ DMG и запусти установщик внутри. На Windows просто открой setup.exe.',
+          'dl.lead': 'На macOS открой образ DMG и запусти установщик внутри. На Windows просто открой setup.exe.',
           'dl.current': 'Свежая версия:',
           'dl.arm.t': 'macOS (Apple Silicon)',
           'dl.arm.s': 'Для Mac на M1, M2, M3, M4',
@@ -1361,7 +1378,7 @@
           'mode.vscene': 'Video Scene',
           'mode.cinema': 'Cinema',
           'stage.hint': 'Keys 1–6 work too',
-          'wave.left': 'Glide over the waveform',
+          'wave.left': 'Drag the waveform',
           'wave.right': 'FLAC · DSD · MKV · YouTube · Torrents · AU / VST3 · MCP',
           'music.title': 'All your media in one sidebar',
           'music.body': 'Stop jumping between five apps. Open local folders and CUE albums, tune into internet radio, save clips from YouTube and stream torrents right here.',
@@ -1390,7 +1407,7 @@
           'f6.t': 'MCP, Siri & Alice',
           'f6.d': 'Control playback by voice or from AI agents with built-in MCP for Claude and Cursor, Siri Shortcuts and Yandex Alice.',
           'dl.title': 'Get Warhol Player',
-          'dl.lead': 'Free, no sign-up and no ads. On macOS, open the DMG and run the installer inside. On Windows, run setup.exe.',
+          'dl.lead': 'On macOS, open the DMG and run the installer inside. On Windows, run setup.exe.',
           'dl.current': 'Latest release:',
           'dl.arm.t': 'macOS (Apple Silicon)',
           'dl.arm.s': 'For M1, M2, M3 and M4 Macs',
@@ -1454,6 +1471,10 @@
         });
 
         moveSlider(false);
+        const activeTab = tabs[idx];
+        if (activeTab && activeTab.scrollIntoView) {
+          activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
         syncAccent();
         stageImg.classList.add('fading');
         stageCaption.classList.add('fading');
@@ -1531,12 +1552,7 @@
         header.classList.toggle('scrolled', window.scrollY > 12);
       }, { passive: true });
 
-      const ua = navigator.userAgent || '';
-      if (/Win/i.test(ua)) {
-        document.getElementById('dlWin').classList.add('recommended');
-      } else {
-        document.getElementById('dlMacArm').classList.add('recommended');
-      }
+      // Keep all 3 download cards clean and equal (highlight only on hover/tap)
 
       fetch('https://api.github.com/repos/andreysuperfly/warhol-player-releases/releases/latest')
         .then(r => r.ok ? r.json() : null)
@@ -1599,31 +1615,59 @@
         resizeWave();
         window.addEventListener('resize', resizeWave, { passive: true });
 
-        waveCanvas.addEventListener('pointermove', e => {
+        function fillPill(x, y, bw, bh, r) {
+          const rad = Math.min(r, bw * 0.5, bh * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(x + rad, y);
+          ctx.lineTo(x + bw - rad, y);
+          ctx.quadraticCurveTo(x + bw, y, x + bw, y + rad);
+          ctx.lineTo(x + bw, y + bh - rad);
+          ctx.quadraticCurveTo(x + bw, y + bh, x + bw - rad, y + bh);
+          ctx.lineTo(x + rad, y + bh);
+          ctx.quadraticCurveTo(x, y + bh, x, y + bh - rad);
+          ctx.lineTo(x, y + rad);
+          ctx.quadraticCurveTo(x, y, x + rad, y);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        function setTouchX(clientX) {
           const r = waveCanvas.getBoundingClientRect();
-          hoverX = (e.clientX - r.left) / r.width;
-        });
-        waveCanvas.addEventListener('pointerleave', () => { hoverX = -1; });
-        waveCanvas.addEventListener('click', e => {
-          const r = waveCanvas.getBoundingClientRect();
-          pulseAt = (e.clientX - r.left) / r.width;
+          if (r.width > 0) hoverX = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+        }
+
+        waveCanvas.addEventListener('pointermove', e => setTouchX(e.clientX));
+        waveCanvas.addEventListener('pointerdown', e => {
+          setTouchX(e.clientX);
+          pulseAt = hoverX;
           pulseAge = 0;
         });
+        waveCanvas.addEventListener('pointerleave', () => { hoverX = -1; });
+        waveCanvas.addEventListener('touchstart', e => {
+          if (e.touches[0]) { setTouchX(e.touches[0].clientX); pulseAt = hoverX; pulseAge = 0; }
+        }, { passive: true });
+        waveCanvas.addEventListener('touchmove', e => {
+          if (e.touches[0]) setTouchX(e.touches[0].clientX);
+        }, { passive: true });
+        waveCanvas.addEventListener('touchend', () => { hoverX = -1; }, { passive: true });
 
         function drawWave(ts) {
-          const w = waveCanvas.clientWidth || 800;
+          const w = waveCanvas.clientWidth || waveCanvas.parentElement.clientWidth || 350;
           const h = 68;
+          if (waveCanvas.width === 0 || Math.abs(waveCanvas.width - Math.round(w * Math.min(window.devicePixelRatio || 1, 2))) > 2) {
+            resizeWave();
+          }
           ctx.clearRect(0, 0, w, h);
 
           const style = getComputedStyle(document.documentElement);
           const accent = style.getPropertyValue('--accent').trim() || '#c46d75';
           const isPaper = document.documentElement.getAttribute('data-theme') === 'paper';
-          const baseBar = isPaper ? 'rgba(17, 17, 20, 0.14)' : 'rgba(247, 245, 240, 0.15)';
+          const baseBar = isPaper ? 'rgba(17, 17, 20, 0.16)' : 'rgba(247, 245, 240, 0.18)';
 
-          const bars = Math.max(42, Math.min(96, Math.floor(w / 12)));
+          const bars = Math.max(36, Math.min(96, Math.floor(w / 10)));
           const gap = w / bars;
-          const barW = Math.max(2.5, Math.min(4.5, gap * 0.42));
-          const t = reducedMotion ? 0 : ts * 0.0018;
+          const barW = Math.max(2.5, Math.min(4.5, gap * 0.44));
+          const t = reducedMotion ? 0 : (ts || 0) * 0.0018;
           if (pulseAge < 2.2) pulseAge += 0.045;
 
           for (let i = 0; i < bars; i++) {
@@ -1646,9 +1690,7 @@
 
             const lit = hoverX >= 0 ? p <= hoverX + 0.015 : p <= 0.36;
             ctx.fillStyle = lit ? accent : baseBar;
-            ctx.beginPath();
-            ctx.roundRect(x, y, barW, bh, barW * 0.5);
-            ctx.fill();
+            fillPill(x, y, barW, bh, barW * 0.5);
           }
 
           if (!reducedMotion && waveVisible) {
