@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Warhol Player — Перекинуть файлы по QR</title>
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <style>
+    :root {
+      --bg: #121214;
+      --bg2: #1c1d21;
+      --fg: #f3f2ef;
+      --fg2: #a3a6ac;
+      --fg3: #696d75;
+      --acc: #7ea6ff;
+      --acc-fg: #0c0d0f;
+      --line: rgba(255,255,255,.09);
+      --ok: #79d39f;
+      --bad: #ff7a7a;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #faf9f6;
+        --bg2: #f1efe9;
+        --fg: #17171a;
+        --fg2: #5b5e66;
+        --fg3: #8c9099;
+        --acc: #1e62d0;
+        --acc-fg: #ffffff;
+        --line: rgba(0,0,0,.09);
+        --ok: #1f8a5b;
+        --bad: #c43d3d;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .top img { width: 32px; height: 32px; border-radius: 8px; }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+    p.sub { color: var(--fg2); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+    .qr-box {
+      background: #fff;
+      padding: 14px;
+      border-radius: 18px;
+      width: 224px;
+      height: 224px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+    }
+    .qr-box img { width: 196px; height: 196px; display: block; }
+    .code-pill {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 14px;
+      background: rgba(126,166,255,.12);
+      color: var(--acc);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+    .status { font-size: 13px; color: var(--fg2); margin-bottom: 14px; }
+    .status.ok { color: var(--ok); font-weight: 600; }
+    .status.bad { color: var(--bad); }
+    .row { display: flex; gap: 8px; margin-bottom: 14px; text-align: left; }
+    select, button {
+      height: 44px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    select {
+      flex: 1;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--fg);
+      padding: 0 12px;
+    }
+    button {
+      padding: 0 16px;
+      border: none;
+      background: var(--acc);
+      color: var(--acc-fg);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.sec {
+      background: rgba(128,128,128,.16);
+      color: var(--fg);
+    }
+    .btn-big {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 50px;
+      border-radius: 25px;
+      background: var(--acc);
+      color: var(--acc-fg);
+      font-weight: 600;
+      font-size: 16px;
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+    .drop {
+      border: 2px dashed rgba(126,166,255,.45);
+      border-radius: 18px;
+      padding: 40px 18px;
+      cursor: pointer;
+      transition: .18s;
+      margin-bottom: 14px;
+    }
+    .drop.over { border-color: var(--acc); background: rgba(126,166,255,.12); }
+    .drop b { display: block; font-size: 16px; margin-bottom: 6px; }
+    .drop span { color: var(--fg2); font-size: 13px; }
+    .list { display: flex; flex-direction: column; gap: 8px; text-align: left; max-height: 240px; overflow: auto; }
+    .item { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+    .bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--acc); width: 0%; transition: width .12s; }
+    .foot { margin-top: 16px; font-size: 12px; color: var(--fg3); line-height: 1.45; }
+    .foot a { color: var(--fg2); }
+    .hide { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="top">
+      <img src="assets/icon.png" alt="Warhol" />
+      <h1>Перекинуть в Warhol</h1>
+    </div>
+
+    <!-- Режим телефона (когда открыли QR-ссылку ?join=CODE в браузере телефона) -->
+    <div id="phoneJoinView" class="hide">
+      <p class="sub">Нажмите кнопку ниже — откроется Warhol Player и сразу подключится к компьютеру.</p>
+      <a id="openAppBtn" class="btn-big" href="#">Открыть в Warhol Player</a>
+      <div class="code-pill" id="phoneCodeView">------</div>
+      <p class="foot">
+        Если приложение ещё не установлено:
+        <a href="https://github.com/andreysuperfly/warhol-player-releases/releases/latest/download/Warhol-Player-android-arm64.apk">скачать Warhol Player (.apk)</a>
+      </p>
+    </div>
+
+    <!-- Режим компьютера: ожидание сканирования QR -->
+    <div id="qrView">
+      <p class="sub">Наведите камеру телефона на QR-код (или введите 6-значный код в Warhol → «Загрузки»).</p>
+      <div class="qr-box"><img id="qrImg" alt="QR-код подключения" /></div>
+      <div class="code-pill" id="codeText">······</div>
+      <div class="status" id="statusText">Подготовка защищённого канала…</div>
+      <p class="foot">Файлы передаются напрямую между компьютером и телефоном с шифрованием (WebRTC P2P) и нигде не сохраняются.</p>
+    </div>
+
+    <!-- Режим компьютера: телефон подключён, можно кидать файлы -->
+    <div id="dropView" class="hide">
+      <div class="status ok" id="connStatus">Телефон подключён ✓</div>
+      <div class="row">
+        <select id="folderSel"></select>
+        <button class="sec" id="newFolderBtn">+ Папка</button>
+      </div>
+      <div class="drop" id="dropZone">
+        <b>Перетащите файлы сюда</b>
+        <span>или нажмите, чтобы выбрать (MP3, FLAC, M4A, MP4, MKV)</span>
+        <input id="filePicker" type="file" multiple hidden />
+      </div>
+      <div class="list" id="fileList"></div>
+      <p class="foot"><a href="index.html">← Вернуться на сайт Warhol Player</a></p>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const joinCode = (params.get('join') || '').trim().toUpperCase();
+
+    if (joinCode) {
+      document.getElementById('qrView').classList.add('hide');
+      document.getElementById('phoneJoinView').classList.remove('hide');
+      document.getElementById('phoneCodeView').textContent = joinCode;
+      const deepLink = 'warhol://send?r=' + encodeURIComponent(joinCode);
+      document.getElementById('openAppBtn').href = deepLink;
+      setTimeout(() => { location.href = deepLink; }, 350);
+    } else {
+      startDesktopSender();
+    }
+
+    function randomCode() {
+      const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const arr = new Uint8Array(6);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, b => abc[b % abc.length]).join('');
+    }
+
+    function startDesktopSender() {
+      const code = randomCode();
+      const peerId = 'warhol-send-' + code.toLowerCase();
+      document.getElementById('codeText').textContent = code;
+      const joinUrl = location.origin + location.pathname + '?join=' + code;
+      document.getElementById('qrImg').src =
+        'https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=4&data=' + encodeURIComponent(joinUrl);
+
+      const statusEl = document.getElementById('statusText');
+      const sel = document.getElementById('folderSel');
+      const list = document.getElementById('fileList');
+      const drop = document.getElementById('dropZone');
+      const picker = document.getElementById('filePicker');
+      let activeConn = null;
+
+      const peer = new Peer(peerId, { debug: 0 });
+      peer.on('open', () => {
+        statusEl.textContent = 'Жду подключения телефона…';
+      });
+      peer.on('error', err => {
+        statusEl.textContent = 'Ошибка соединения: ' + (err.type || err.message);
+        statusEl.classList.add('bad');
+      });
+
+      peer.on('connection', conn => {
+        activeConn = conn;
+        conn.on('open', () => {
+          document.getElementById('qrView').classList.add('hide');
+          document.getElementById('dropView').classList.remove('hide');
+          conn.send({ type: 'list_folders' });
+        });
+        conn.on('data', msg => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'folders' && Array.isArray(msg.items)) {
+            sel.innerHTML = '';
+            for (const f of msg.items) {
+              const o = document.createElement('option');
+              o.value = f.id;
+              o.textContent = (f.parentId ? '↳ ' : '') + f.name;
+              sel.appendChild(o);
+            }
+            if (msg.selectId) sel.value = msg.selectId;
+          } else if (msg.type === 'file_done' && msg.id) {
+            const st = document.getElementById('st-' + msg.id);
+            const bar = document.getElementById('bar-' + msg.id);
+            if (st) st.textContent = 'Готово ✓';
+            if (bar) bar.style.width = '100%';
+          } else if (msg.type === 'file_error' && msg.id) {
+            const st = document.getElementById('st-' + msg.id);
+            if (st) st.textContent = 'Ошибка: ' + (msg.error || '');
+          }
+        });
+        conn.on('close', () => {
+          document.getElementById('connStatus').textContent = 'Телефон отключился — обновите страницу для нового QR';
+          document.getElementById('connStatus').className = 'status bad';
+        });
+      });
+
+      document.getElementById('newFolderBtn').onclick = () => {
+        if (!activeConn) return;
+        const name = prompt('Название новой папки в Warhol:');
+        if (!name || !name.trim()) return;
+        activeConn.send({ type: 'create_folder', name: name.trim(), parentId: 'music' });
+      };
+
+      drop.onclick = () => picker.click();
+      drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+      drop.ondragleave = () => drop.classList.remove('over');
+      drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); sendFiles(e.dataTransfer.files); };
+      picker.onchange = () => { sendFiles(picker.files); picker.value = ''; };
+
+      async function sendFiles(files) {
+        if (!activeConn || !activeConn.open) return;
+        const folderId = sel.value || 'music';
+        const CHUNK = 48 * 1024;
+        for (const file of files) {
+          const id = 'f_' + Math.random().toString(36).slice(2, 10);
+          const el = document.createElement('div');
+          el.className = 'item';
+          el.innerHTML = '<div><b></b> <span id="st-' + id + '" style="float:right;color:var(--fg2)">0%</span></div><div class="bar"><i id="bar-' + id + '"></i></div>';
+          el.querySelector('b').textContent = file.name;
+          list.prepend(el);
+
+          activeConn.send({ type: 'file_start', id, folderId, name: file.name, size: file.size });
+          let offset = 0;
+          while (offset < file.size) {
+            const slice = file.slice(offset, offset + CHUNK);
+            const buf = await slice.arrayBuffer();
+            const b64 = arrayBufferToBase64(buf);
+            // Backpressure guard so large files never overflow WebRTC buffer
+            while (activeConn.dataChannel && activeConn.dataChannel.bufferedAmount > 512 * 1024) {
+              await new Promise(r => setTimeout(r, 25));
+            }
+            activeConn.send({ type: 'file_chunk', id, data: b64 });
+            offset += buf.byteLength;
+            const pct = Math.min(99, Math.round(offset * 100 / Math.max(1, file.size)));
+            const st = document.getElementById('st-' + id);
+            const bar = document.getElementById('bar-' + id);
+            if (st) st.textContent = pct + '%';
+            if (bar) bar.style.width = pct + '%';
+          }
+          activeConn.send({ type: 'file_end', id });
+        }
+      }
+
+      function arrayBufferToBase64(buffer) {
+        const bytes = new Uint8Array(buffer);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(bin);
+      }
+    }
+  </script>
+</body>
+</html>

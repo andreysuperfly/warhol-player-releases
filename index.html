@@ -1218,23 +1218,27 @@
             </a>
 
             <a class="dl-row" id="dlAndroid" href="https://github.com/andreysuperfly/warhol-player-releases/releases/latest/download/Warhol-Player-android-arm64.apk">
-              <div class="dl-info">
-                <span class="dl-title">Android</span>
-                <span class="dl-sub">Android 8.0 и выше · arm64</span>
+              <div style="display:flex;align-items:center;gap:14px">
+                <img
+                  alt="QR-код скачать Warhol Player для Android"
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&margin=3&data=https%3A%2F%2Fgithub.com%2Fandreysuperfly%2Fwarhol-player-releases%2Freleases%2Flatest%2Fdownload%2FWarhol-Player-android-arm64.apk"
+                  style="width:52px;height:52px;border-radius:8px;background:#fff;padding:3px;flex:none"
+                />
+                <div class="dl-info">
+                  <span class="dl-title">Android</span>
+                  <span class="dl-sub">Android 8.0+ · arm64 · наведи камеру на QR или нажми</span>
+                </div>
               </div>
               <span class="dl-action">Скачать .apk</span>
             </a>
 
-            <div class="dl-row" style="flex-wrap:wrap;gap:12px">
-              <div class="dl-info" style="min-width:200px;flex:1">
-                <span class="dl-title">Перекинуть файлы в Android (Wi-Fi)</span>
-                <span class="dl-sub">Включи «Передача с компьютера» в Warhol и введи адрес с телефона</span>
+            <a class="dl-row" href="send.html">
+              <div class="dl-info">
+                <span class="dl-title">Перекинуть файлы в Android по QR</span>
+                <span class="dl-sub">Откроется QR-код (как WhatsApp Web) — перетаскивай музыку прямо в любую папку</span>
               </div>
-              <div style="display:flex;gap:8px;align-items:center">
-                <input id="androidWifiAddr" placeholder="192.168.1.42:8765" style="height:38px;width:168px;border-radius:10px;border:1px solid var(--inv-line);background:transparent;color:var(--inv-ink);padding:0 10px;font-size:13.5px;font-family:inherit" />
-                <button type="button" onclick="(function(){var v=(document.getElementById('androidWifiAddr').value||'').trim();if(!v)return;if(!/^https?:\/\//i.test(v))v='http://'+v;window.open(v,'_blank');})()" class="dl-action" style="cursor:pointer;border:none;font-family:inherit">Перекинуть файлы</button>
-              </div>
-            </div>
+              <span class="dl-action">Перекинуть файлы</span>
+            </a>
           </div>
 
           <div class="download-foot">
