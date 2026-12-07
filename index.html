@@ -517,6 +517,11 @@
       height: 68px;
       cursor: ew-resize;
       border-radius: 12px;
+      /* phone: a sideways finger drags the wave, an up-down one still scrolls the page */
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .wave-meta {
@@ -1656,25 +1661,39 @@
           ctx.fill();
         }
 
+        // where the wave is «played» to: stays after the finger lifts (a phone has no hover)
+        let seekX = 0.36;
+        let dragging = false;
+        function kick() {
+          // Reduce Motion: no animation loop, so draw once per touch
+          if (reducedMotion) requestAnimationFrame(drawWave);
+        }
         function setTouchX(clientX) {
           const r = waveCanvas.getBoundingClientRect();
           if (r.width > 0) hoverX = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+          if (dragging) seekX = hoverX;
+          kick();
         }
 
-        waveCanvas.addEventListener('pointermove', e => setTouchX(e.clientX));
         waveCanvas.addEventListener('pointerdown', e => {
+          dragging = true;
+          try { waveCanvas.setPointerCapture(e.pointerId); } catch (_) {}
           setTouchX(e.clientX);
           pulseAt = hoverX;
           pulseAge = 0;
         });
-        waveCanvas.addEventListener('pointerleave', () => { hoverX = -1; });
-        waveCanvas.addEventListener('touchstart', e => {
-          if (e.touches[0]) { setTouchX(e.touches[0].clientX); pulseAt = hoverX; pulseAge = 0; }
-        }, { passive: true });
-        waveCanvas.addEventListener('touchmove', e => {
-          if (e.touches[0]) setTouchX(e.touches[0].clientX);
-        }, { passive: true });
-        waveCanvas.addEventListener('touchend', () => { hoverX = -1; }, { passive: true });
+        waveCanvas.addEventListener('pointermove', e => setTouchX(e.clientX));
+        function release(e) {
+          dragging = false;
+          // a finger leaves no hover behind; the mouse keeps it until it leaves
+          if (!e || e.pointerType !== 'mouse') hoverX = -1;
+          kick();
+        }
+        waveCanvas.addEventListener('pointerup', release);
+        waveCanvas.addEventListener('pointercancel', release);
+        waveCanvas.addEventListener('pointerleave', e => {
+          if (!dragging) { hoverX = -1; kick(); }
+        });
 
         function drawWave(ts) {
           const w = waveCanvas.clientWidth || waveCanvas.parentElement.clientWidth || 350;
@@ -1713,12 +1732,13 @@
             const x = i * gap + (gap - barW) * 0.5;
             const y = (h - bh) * 0.5;
 
-            const lit = hoverX >= 0 ? p <= hoverX + 0.015 : p <= 0.36;
+            const lit = p <= (hoverX >= 0 ? hoverX : seekX) + 0.015;
             ctx.fillStyle = lit ? accent : baseBar;
             fillPill(x, y, barW, bh, barW * 0.5);
           }
 
-          if (!reducedMotion && waveVisible) {
+          if (waveVisible && (!reducedMotion || pulseAge < 2.2)) {
+            cancelAnimationFrame(rafId);
             rafId = requestAnimationFrame(drawWave);
           }
         }
