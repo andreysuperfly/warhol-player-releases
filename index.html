@@ -1216,10 +1216,29 @@
               </div>
               <span class="dl-action" data-i18n="dl.btnWin">Скачать .exe</span>
             </a>
+
+            <a class="dl-row" id="dlAndroid" href="https://github.com/andreysuperfly/warhol-player-releases/releases/latest/download/Warhol-Player-android-arm64.apk">
+              <div class="dl-info">
+                <span class="dl-title">Android</span>
+                <span class="dl-sub">Android 8.0 и выше · arm64</span>
+              </div>
+              <span class="dl-action">Скачать .apk</span>
+            </a>
+
+            <div class="dl-row" style="flex-wrap:wrap;gap:12px">
+              <div class="dl-info" style="min-width:200px;flex:1">
+                <span class="dl-title">Перекинуть файлы в Android (Wi-Fi)</span>
+                <span class="dl-sub">Включи «Передача с компьютера» в Warhol и введи адрес с телефона</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="androidWifiAddr" placeholder="192.168.1.42:8765" style="height:38px;width:168px;border-radius:10px;border:1px solid var(--inv-line);background:transparent;color:var(--inv-ink);padding:0 10px;font-size:13.5px;font-family:inherit" />
+                <button type="button" onclick="(function(){var v=(document.getElementById('androidWifiAddr').value||'').trim();if(!v)return;if(!/^https?:\/\//i.test(v))v='http://'+v;window.open(v,'_blank');})()" class="dl-action" style="cursor:pointer;border:none;font-family:inherit">Перекинуть файлы</button>
+              </div>
+            </div>
           </div>
 
           <div class="download-foot">
-            <span data-i18n="dl.note">macOS и Windows · бесплатно</span>
+            <span data-i18n="dl.note">macOS, Windows и Android · бесплатно</span>
             <a href="https://github.com/andreysuperfly/warhol-player-releases/releases" target="_blank" rel="noopener" data-i18n="dl.all">История релизов на GitHub</a>
           </div>
         </div>
@@ -1566,9 +1585,11 @@
           const arm = findAsset(n => n.endsWith('.dmg') && !n.includes('Intel'));
           const intel = findAsset(n => n.endsWith('-Intel.dmg'));
           const win = findAsset(n => n.endsWith('setup.exe'));
+          const apk = findAsset(n => n.endsWith('.apk'));
           if (arm) document.getElementById('dlMacArm').href = arm.browser_download_url;
           if (intel) document.getElementById('dlMacIntel').href = intel.browser_download_url;
           if (win) document.getElementById('dlWin').href = win.browser_download_url;
+          if (apk) document.getElementById('dlAndroid').href = apk.browser_download_url;
         })
         .catch(() => {});
 
