@@ -137,6 +137,9 @@
       margin-bottom: 14px;
     }
     .drop.over { border-color: var(--acc); background: rgba(126,166,255,.12); }
+    .drop.wait { opacity: .55; }
+    .status.wait { color: var(--fg); font-weight: 600; }
+    .hint { font-size: 12.5px; color: var(--fg2); text-align: left; margin: -6px 0 14px; line-height: 1.45; }
     .drop b { display: block; font-size: 16px; margin-bottom: 6px; }
     .drop span { color: var(--fg2); font-size: 13px; }
     .list { display: flex; flex-direction: column; gap: 8px; text-align: left; max-height: 240px; overflow: auto; }
@@ -177,17 +180,21 @@
 
     <!-- Режим компьютера: телефон подключён, можно кидать файлы -->
     <div id="dropView" class="hide">
-      <div class="status ok" id="connStatus">Телефон подключён ✓</div>
+      <div class="status wait" id="connStatus">Телефон на связи. Нажмите на телефоне «Принять файлы с этого компьютера»…</div>
       <div class="row">
-        <select id="folderSel"></select>
-        <button class="sec" id="newFolderBtn">+ Папка</button>
+        <select id="folderSel" disabled><option>Папки появятся после «Принять» на телефоне</option></select>
+        <button class="sec" id="newFolderBtn" disabled>+ Папка</button>
       </div>
+      <p class="hint" id="folderHint">Файлы лягут в выбранную папку медиатеки Warhol.</p>
       <div class="drop" id="dropZone">
         <b>Перетащите файлы сюда</b>
         <span>или нажмите, чтобы выбрать (MP3, FLAC, M4A, MP4, MKV)</span>
         <input id="filePicker" type="file" multiple hidden />
       </div>
+      <button id="sendQueuedBtn" class="hide" style="width:100%;margin-bottom:12px"></button>
       <div class="list" id="fileList"></div>
+      <div class="status" id="summary" style="margin-top:12px"></div>
+      <button class="sec" id="finishBtn" style="width:100%;margin-top:4px">Завершить передачу</button>
       <p class="foot"><a href="index.html">← Вернуться на сайт Warhol Player</a></p>
     </div>
   </main>
@@ -239,45 +246,123 @@
         statusEl.classList.add('bad');
       });
 
+      // Пока на телефоне не нажали «Принять», файлы ждут в очереди (раньше сразу падали с err:no_file)
+      let phoneAccepted = false;
+      let held = false; // файлы брошены до «Принять»: ждут, пока выберут папку и нажмут «Отправить»
+      const sendQueuedBtn = document.getElementById('sendQueuedBtn');
+      let sending = false;
+      let sentCount = 0;
+      let lastFolderLabel = '';
+      const queue = [];
+      const waiters = {};
+      const connStatus = document.getElementById('connStatus');
+      const summary = document.getElementById('summary');
+      const newFolderBtn = document.getElementById('newFolderBtn');
+      const ERRORS = {
+        'err:not_accepted': 'телефон ещё не принял подключение',
+        'err:no_folder': 'папки больше нет на телефоне',
+        'err:too_big': 'файл больше 4 ГБ',
+        'err:no_space': 'на телефоне не хватает места',
+        'err:too_many': 'слишком много файлов сразу',
+        'err:no_file': 'передача файла прервалась',
+      };
+      const errText = e => ERRORS[e] || String(e || '').replace(/^err:/, '') || 'неизвестная ошибка';
+
+      function setStatus(text, cls) { connStatus.textContent = text; connStatus.className = 'status ' + (cls || ''); }
+      function folderLabel(f) { return f.root || f.id === 'music' ? f.name + ' — без папки (общий список)' : (f.parentId && f.parentId !== 'music' ? '↳ ' : '') + f.name; }
+
+      // Принято, когда пришёл список папок (новое приложение шлёт ещё и «accepted», старое — только папки)
+      function onAccepted() {
+        if (phoneAccepted) return;
+        phoneAccepted = true;
+        sel.disabled = false;
+        newFolderBtn.disabled = false;
+        drop.classList.remove('wait');
+        setStatus('Телефон принял ✓ Выберите папку и перетащите файлы', 'ok');
+        if (queue.length) {
+          held = true;
+          for (const q of queue) { const st = document.getElementById('st-' + q.id); if (st) st.textContent = 'Ждёт отправки'; }
+          showHeld();
+        }
+      }
+      function showHeld() {
+        sendQueuedBtn.textContent = 'Отправить в выбранную папку (' + queue.length + ')';
+        sendQueuedBtn.classList.toggle('hide', !held || !queue.length);
+      }
+      sendQueuedBtn.onclick = () => { held = false; showHeld(); pump(); };
+
+      function renderFolders(items, selectId) {
+        const keep = selectId || sel.value || localStorage.getItem('warholFolder') || '';
+        sel.innerHTML = '';
+        for (const f of items) {
+          if (f.id === 'inbox' || f.id === 'fav') continue;
+          const o = document.createElement('option');
+          o.value = f.id;
+          o.textContent = folderLabel(f);
+          sel.appendChild(o);
+        }
+        if (keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
+      }
+      sel.onchange = () => localStorage.setItem('warholFolder', sel.value);
+
       peer.on('connection', conn => {
         activeConn = conn;
         conn.on('open', () => {
           document.getElementById('qrView').classList.add('hide');
           document.getElementById('dropView').classList.remove('hide');
+          drop.classList.add('wait');
           conn.send({ type: 'list_folders' });
         });
         conn.on('data', msg => {
           if (!msg || typeof msg !== 'object') return;
-          if (msg.type === 'folders' && Array.isArray(msg.items)) {
-            sel.innerHTML = '';
-            for (const f of msg.items) {
-              const o = document.createElement('option');
-              o.value = f.id;
-              o.textContent = (f.parentId ? '↳ ' : '') + f.name;
-              sel.appendChild(o);
+          if (msg.type === 'accepted') {
+            setStatus('Телефон принял ✓ Загружаю папки…', 'ok');
+          } else if (msg.type === 'folders' && Array.isArray(msg.items)) {
+            if (msg.items.length > 0) {
+              renderFolders(msg.items, msg.selectId);
+              onAccepted(); // старое приложение не шлёт «accepted», только папки после «Принять»
             }
-            if (msg.selectId) sel.value = msg.selectId;
           } else if (msg.type === 'file_done' && msg.id) {
             const st = document.getElementById('st-' + msg.id);
             const bar = document.getElementById('bar-' + msg.id);
-            if (st) st.textContent = 'Готово ✓';
+            const where = msg.folderName ? (msg.folderId === 'music' ? msg.folderName + ' — без папки' : msg.folderName) : lastFolderLabel;
+            if (st) { st.textContent = 'Готово ✓ → «' + where + '»'; st.style.color = 'var(--ok)'; }
             if (bar) bar.style.width = '100%';
+            sentCount++;
+            summary.textContent = 'Передано файлов: ' + sentCount + '. На телефоне они в папке «' + where + '» (Warhol → Медиатека).';
+            summary.className = 'status ok';
+            waiters[msg.id] && waiters[msg.id](true);
           } else if (msg.type === 'file_error' && msg.id) {
             const st = document.getElementById('st-' + msg.id);
-            if (st) st.textContent = 'Ошибка: ' + (msg.error || '');
+            if (st) { st.textContent = 'Ошибка: ' + errText(msg.error); st.style.color = 'var(--bad)'; }
+            waiters[msg.id] && waiters[msg.id](false);
+          } else if (msg.type === 'bye') {
+            finished = true;
+            setStatus('Телефон завершил приём. Обновите страницу для нового QR', 'bad');
           }
         });
         conn.on('close', () => {
-          document.getElementById('connStatus').textContent = 'Телефон отключился — обновите страницу для нового QR';
-          document.getElementById('connStatus').className = 'status bad';
+          for (const id in waiters) waiters[id](false);
+          if (finished) return;
+          setStatus('Телефон отключился — обновите страницу для нового QR', 'bad');
         });
       });
 
-      document.getElementById('newFolderBtn').onclick = () => {
-        if (!activeConn) return;
+      newFolderBtn.onclick = () => {
+        if (!activeConn || !phoneAccepted) return;
         const name = prompt('Название новой папки в Warhol:');
         if (!name || !name.trim()) return;
         activeConn.send({ type: 'create_folder', name: name.trim(), parentId: 'music' });
+      };
+
+      let finished = false;
+      document.getElementById('finishBtn').onclick = () => {
+        finished = true;
+        if (activeConn && activeConn.open) {
+          activeConn.send({ type: 'bye' });
+          setTimeout(() => activeConn.close(), 200);
+        }
+        setStatus(sentCount ? 'Передача завершена ✓ На телефоне нажмите «Готово»' : 'Передача завершена', sentCount ? 'ok' : '');
       };
 
       drop.onclick = () => picker.click();
@@ -286,38 +371,60 @@
       drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); sendFiles(e.dataTransfer.files); };
       picker.onchange = () => { sendFiles(picker.files); picker.value = ''; };
 
-      async function sendFiles(files) {
+      function sendFiles(files) {
         if (!activeConn || !activeConn.open) return;
-        const folderId = sel.value || 'music';
-        const CHUNK = 48 * 1024;
         for (const file of files) {
           const id = 'f_' + Math.random().toString(36).slice(2, 10);
           const el = document.createElement('div');
           el.className = 'item';
-          el.innerHTML = '<div><b></b> <span id="st-' + id + '" style="float:right;color:var(--fg2)">0%</span></div><div class="bar"><i id="bar-' + id + '"></i></div>';
+          el.innerHTML = '<div><b></b> <span id="st-' + id + '" style="float:right;color:var(--fg2)"></span></div><div class="bar"><i id="bar-' + id + '"></i></div>';
           el.querySelector('b').textContent = file.name;
           list.prepend(el);
-
-          activeConn.send({ type: 'file_start', id, folderId, name: file.name, size: file.size });
-          let offset = 0;
-          while (offset < file.size) {
-            const slice = file.slice(offset, offset + CHUNK);
-            const buf = await slice.arrayBuffer();
-            const b64 = arrayBufferToBase64(buf);
-            // Backpressure guard so large files never overflow WebRTC buffer
-            while (activeConn.dataChannel && activeConn.dataChannel.bufferedAmount > 512 * 1024) {
-              await new Promise(r => setTimeout(r, 25));
-            }
-            activeConn.send({ type: 'file_chunk', id, data: b64 });
-            offset += buf.byteLength;
-            const pct = Math.min(99, Math.round(offset * 100 / Math.max(1, file.size)));
-            const st = document.getElementById('st-' + id);
-            const bar = document.getElementById('bar-' + id);
-            if (st) st.textContent = pct + '%';
-            if (bar) bar.style.width = pct + '%';
-          }
-          activeConn.send({ type: 'file_end', id });
+          document.getElementById('st-' + id).textContent = !phoneAccepted ? 'Ждёт «Принять» на телефоне' : held ? 'Ждёт отправки' : 'В очереди';
+          queue.push({ id, file });
         }
+        if (held) showHeld();
+        pump();
+      }
+
+      // По одному файлу: следующий уходит только после «Готово» или ошибки предыдущего
+      async function pump() {
+        if (sending || !phoneAccepted || held) return;
+        sending = true;
+        try {
+          while (queue.length && activeConn && activeConn.open) {
+            const { id, file } = queue.shift();
+            await sendOne(id, file);
+          }
+        } finally { sending = false; }
+      }
+
+      async function sendOne(id, file) {
+        const folderId = sel.value || 'music';
+        lastFolderLabel = sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '';
+        const CHUNK = 48 * 1024;
+        let failed = false;
+        const result = new Promise(res => { waiters[id] = ok => { delete waiters[id]; failed = !ok; res(ok); }; });
+        const st = document.getElementById('st-' + id);
+        const bar = document.getElementById('bar-' + id);
+        activeConn.send({ type: 'file_start', id, folderId, name: file.name, size: file.size });
+        let offset = 0;
+        while (offset < file.size && !failed && activeConn.open) {
+          const buf = await file.slice(offset, offset + CHUNK).arrayBuffer();
+          const b64 = arrayBufferToBase64(buf);
+          // Backpressure guard so large files never overflow WebRTC buffer
+          while (activeConn.dataChannel && activeConn.dataChannel.bufferedAmount > 512 * 1024) {
+            await new Promise(r => setTimeout(r, 25));
+          }
+          if (failed) break;
+          activeConn.send({ type: 'file_chunk', id, data: b64 });
+          offset += buf.byteLength;
+          const pct = Math.min(99, Math.round(offset * 100 / Math.max(1, file.size)));
+          if (st) st.textContent = pct + '%';
+          if (bar) bar.style.width = pct + '%';
+        }
+        if (!failed && activeConn.open) activeConn.send({ type: 'file_end', id });
+        return result;
       }
 
       function arrayBufferToBase64(buffer) {
