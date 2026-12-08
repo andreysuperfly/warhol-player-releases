@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Warhol Player — музыка, кино, торренты и YouTube в одном окне</title>
-  <meta name="description" content="Быстрый плеер на Rust для macOS и Windows. Музыка, кино, торренты, скачивание с YouTube, обрезка и конвертер, эквалайзер, аудиоплагины AU/VST3 и запись экрана.">
+  <meta name="description" content="Быстрый плеер на Rust для macOS и Windows, есть версия для Android. Музыка, кино, торренты, скачивание с YouTube, обрезка и конвертер, эквалайзер, аудиоплагины AU/VST3 и запись экрана.">
   <meta property="og:title" content="Warhol Player">
   <meta property="og:description" content="Музыка, кино, торренты, YouTube, редактор и аудиоплагины в одном быстром окне на Rust.">
   <meta property="og:url" content="https://andreysuperfly.github.io/warhol-player-releases/">
@@ -779,6 +779,49 @@
       border-top: 1px solid var(--line);
     }
 
+    /* ── Android (copy + three phone screens) ───────────────────── */
+    .android-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(32px, 5vw, 72px);
+      align-items: center;
+    }
+
+    .android-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .android-copy .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .phone-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(12px, 1.8vw, 22px);
+      align-items: start;
+    }
+
+    .phone-row figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    .phone-row figure:nth-child(2) { margin-top: clamp(20px, 3vw, 40px); }
+
+    .phone-shot {
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #070709;
+      box-shadow: var(--frame-shadow);
+      aspect-ratio: 540 / 1200;
+    }
+
+    .phone-shot img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    .phone-row figcaption {
+      font-size: var(--t-sm);
+      color: var(--ink-2);
+      text-align: center;
+    }
+
     /* ── Inverted Download Band ─────────────────────────────────── */
     .download-band {
       background: var(--inv-bg);
@@ -942,6 +985,7 @@
       .cinema-meta,
       .diptych,
       .index-grid,
+      .android-grid,
       .download-grid {
         grid-template-columns: 1fr;
       }
@@ -954,6 +998,17 @@
     }
 
     @media (max-width: 600px) {
+      .phone-row {
+        grid-template-columns: repeat(3, 72%);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        margin: 0 calc(-1 * var(--pad));
+        padding: 0 var(--pad) 6px;
+        scrollbar-width: none;
+      }
+      .phone-row::-webkit-scrollbar { display: none; }
+      .phone-row figure { scroll-snap-align: center; }
+      .phone-row figure:nth-child(2) { margin-top: 0; }
       .nav-bar { height: 60px; }
       .nav-cta { display: none; }
       .hero { padding-top: 28px; }
@@ -1003,6 +1058,7 @@
         <a href="#music" data-i18n="nav.music">Музыка</a>
         <a href="#cinema" data-i18n="nav.cinema">Кино</a>
         <a href="#features" data-i18n="nav.features">Фишки</a>
+        <a href="#android" data-i18n="nav.android">Android</a>
         <a href="#download" data-i18n="nav.download">Скачать</a>
       </nav>
 
@@ -1026,7 +1082,7 @@
           </h1>
           <div class="hero-aside">
             <p class="hero-lead" data-i18n="hero.lead">
-              Быстрый плеер на Rust для macOS и Windows. Слушай альбомы, смотри фильмы, тяни с YouTube и торрентов, обрезай треки и крути звук плагинами в одном окне.
+              Быстрый плеер на Rust для macOS и Windows, есть версия для Android. Слушай альбомы, смотри фильмы, тяни с YouTube и торрентов, обрезай треки и крути звук плагинами в одном окне.
             </p>
             <div class="hero-actions">
               <a class="btn-primary" href="#download" id="heroDownloadBtn">
@@ -1183,6 +1239,51 @@
       </div>
     </section>
 
+    <section class="section reveal" id="android">
+      <div class="wrap android-grid">
+        <div class="android-copy">
+          <div>
+            <h2 data-i18n="and.title">Warhol в кармане: Android</h2>
+            <p data-i18n="and.body">
+              Та же медиатека, те же обложки и тот же звук, что на компьютере. Папки с альбомами, волна трека под пальцем, цвета из обложки, текст песни и очередь.
+            </p>
+          </div>
+          <div class="perk-list">
+            <div class="perk-item">
+              <strong data-i18n="and1.t">Звук как на компьютере</strong>
+              <span data-i18n="and1.d">Тот же эквалайзер и пресеты, выравнивание громкости по треку или альбому, скорость без смены тона.</span>
+            </div>
+            <div class="perk-item">
+              <strong data-i18n="and2.t">Скачивание по ссылке</strong>
+              <span data-i18n="and2.d">Вставь ссылку с YouTube или SoundCloud — или нажми «Поделиться → Скачать в Warhol» прямо в браузере.</span>
+            </div>
+            <div class="perk-item">
+              <strong data-i18n="and3.t">Музыка с компьютера по QR</strong>
+              <span data-i18n="and3.d">Открой «Перекинуть файлы» на сайте, наведи камеру телефона на QR и перетаскивай треки в любую папку.</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <a class="btn-primary" href="#download" data-i18n="and.cta">Скачать для Android</a>
+          </div>
+        </div>
+
+        <div class="phone-row">
+          <figure>
+            <div class="phone-shot"><img src="screenshots/android-library.jpg" alt="Warhol Player для Android: медиатека" loading="lazy" width="540" height="1200"></div>
+            <figcaption data-i18n="and.cap1">Медиатека</figcaption>
+          </figure>
+          <figure>
+            <div class="phone-shot"><img src="screenshots/android-now.jpg" alt="Warhol Player для Android: сейчас играет" loading="lazy" width="540" height="1200"></div>
+            <figcaption data-i18n="and.cap2">Сейчас играет</figcaption>
+          </figure>
+          <figure>
+            <div class="phone-shot"><img src="screenshots/android-sound.jpg" alt="Warhol Player для Android: эквалайзер" loading="lazy" width="540" height="1200"></div>
+            <figcaption data-i18n="and.cap3">Звук</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <section class="download-band reveal" id="download">
       <div class="wrap download-grid">
         <div>
@@ -1231,18 +1332,18 @@
                 />
                 <div class="dl-info">
                   <span class="dl-title">Android</span>
-                  <span class="dl-sub">Android 8.0+ · arm64 · наведи камеру на QR или нажми</span>
+                  <span class="dl-sub" data-i18n="dl.and.s">Android 8.0+ · arm64 · наведи камеру на QR или нажми</span>
                 </div>
               </div>
-              <span class="dl-action">Скачать .apk</span>
+              <span class="dl-action" data-i18n="dl.and.btn">Скачать .apk</span>
             </a>
 
             <a class="dl-row" href="send.html">
               <div class="dl-info">
-                <span class="dl-title">Перекинуть файлы в Android по QR</span>
-                <span class="dl-sub">Откроется QR-код (как WhatsApp Web) — перетаскивай музыку прямо в любую папку</span>
+                <span class="dl-title" data-i18n="dl.send.t">Перекинуть файлы в Android по QR</span>
+                <span class="dl-sub" data-i18n="dl.send.s">Откроется QR-код (как WhatsApp Web) — перетаскивай музыку прямо в любую папку</span>
               </div>
-              <span class="dl-action">Перекинуть файлы</span>
+              <span class="dl-action" data-i18n="dl.send.btn">Перекинуть файлы</span>
             </a>
           </div>
 
@@ -1331,11 +1432,24 @@
           'nav.music': 'Музыка',
           'nav.cinema': 'Кино',
           'nav.features': 'Фишки',
+          'nav.android': 'Android',
+          'and.title': 'Warhol в кармане: Android',
+          'and.body': 'Та же медиатека, те же обложки и тот же звук, что на компьютере. Папки с альбомами, волна трека под пальцем, цвета из обложки, текст песни и очередь.',
+          'and1.t': 'Звук как на компьютере',
+          'and1.d': 'Тот же эквалайзер и пресеты, выравнивание громкости по треку или альбому, скорость без смены тона.',
+          'and2.t': 'Скачивание по ссылке',
+          'and2.d': 'Вставь ссылку с YouTube или SoundCloud — или нажми «Поделиться → Скачать в Warhol» прямо в браузере.',
+          'and3.t': 'Музыка с компьютера по QR',
+          'and3.d': 'Открой «Перекинуть файлы» на сайте, наведи камеру телефона на QR и перетаскивай треки в любую папку.',
+          'and.cta': 'Скачать для Android',
+          'and.cap1': 'Медиатека',
+          'and.cap2': 'Сейчас играет',
+          'and.cap3': 'Звук',
           'nav.download': 'Скачать',
           'nav.cta': 'Скачать',
           'hero.t1': 'Музыка и кино',
           'hero.t2': 'без лишнего шума',
-          'hero.lead': 'Быстрый плеер на Rust для macOS и Windows. Слушай альбомы, смотри фильмы, тяни с YouTube и торрентов, обрезай треки и крути звук плагинами в одном окне.',
+          'hero.lead': 'Быстрый плеер на Rust для macOS и Windows, есть версия для Android. Слушай альбомы, смотри фильмы, тяни с YouTube и торрентов, обрезай треки и крути звук плагинами в одном окне.',
           'hero.cta': 'Скачать',
           'hero.releases': 'Все версии',
           'mode.stage': 'Сцена',
@@ -1384,7 +1498,12 @@
           'dl.win.s': 'Windows 10 и 11',
           'dl.btn': 'Скачать .dmg',
           'dl.btnWin': 'Скачать .exe',
-          'dl.note': 'macOS и Windows · бесплатно',
+          'dl.note': 'macOS, Windows и Android · бесплатно',
+          'dl.and.s': 'Android 8.0+ · arm64 · наведи камеру на QR или нажми',
+          'dl.and.btn': 'Скачать .apk',
+          'dl.send.t': 'Перекинуть файлы в Android по QR',
+          'dl.send.s': 'Откроется QR-код (как WhatsApp Web) — перетаскивай музыку прямо в любую папку',
+          'dl.send.btn': 'Перекинуть файлы',
           'dl.all': 'История релизов на GitHub'
         },
         en: {
@@ -1392,11 +1511,24 @@
           'nav.music': 'Music',
           'nav.cinema': 'Cinema',
           'nav.features': 'Features',
+          'nav.android': 'Android',
+          'and.title': 'Warhol in your pocket: Android',
+          'and.body': 'The same library, the same covers and the same sound as on your computer. Album folders, the track waveform under your finger, colours from the cover, lyrics and the queue.',
+          'and1.t': 'Sound like on the desktop',
+          'and1.d': 'The same equalizer and presets, loudness levelling per track or per album, speed without a pitch change.',
+          'and2.t': 'Download from a link',
+          'and2.d': 'Paste a YouTube or SoundCloud link — or tap “Share → Download in Warhol” right in the browser.',
+          'and3.t': 'Music from your computer by QR',
+          'and3.d': 'Open “Send files” on this site, point the phone camera at the QR and drag tracks into any folder.',
+          'and.cta': 'Download for Android',
+          'and.cap1': 'Library',
+          'and.cap2': 'Now playing',
+          'and.cap3': 'Sound',
           'nav.download': 'Download',
           'nav.cta': 'Download',
           'hero.t1': 'Music and film',
           'hero.t2': 'without the clutter',
-          'hero.lead': 'Fast Rust player for macOS and Windows. Play albums and movies, pull from YouTube and torrents, trim files and shape sound with audio plugins in one window.',
+          'hero.lead': 'Fast Rust player for macOS and Windows, with an Android app too. Play albums and movies, pull from YouTube and torrents, trim files and shape sound with audio plugins in one window.',
           'hero.cta': 'Download',
           'hero.releases': 'All releases',
           'mode.stage': 'Stage',
@@ -1445,7 +1577,12 @@
           'dl.win.s': 'Windows 10 and 11',
           'dl.btn': 'Download .dmg',
           'dl.btnWin': 'Download .exe',
-          'dl.note': 'macOS & Windows · free',
+          'dl.note': 'macOS, Windows & Android · free',
+          'dl.and.s': 'Android 8.0+ · arm64 · point your camera at the QR or tap',
+          'dl.and.btn': 'Download .apk',
+          'dl.send.t': 'Send files to Android by QR',
+          'dl.send.s': 'Opens a QR code (like WhatsApp Web) — drag music straight into any folder',
+          'dl.send.btn': 'Send files',
           'dl.all': 'Release history on GitHub'
         }
       };
