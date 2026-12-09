@@ -1731,11 +1731,11 @@
           const arm = findAsset(n => n.endsWith('.dmg') && !n.includes('Intel'));
           const intel = findAsset(n => n.endsWith('-Intel.dmg'));
           const win = findAsset(n => n.endsWith('setup.exe'));
-          const apk = findAsset(n => n.endsWith('.apk'));
           if (arm) document.getElementById('dlMacArm').href = arm.browser_download_url;
           if (intel) document.getElementById('dlMacIntel').href = intel.browser_download_url;
           if (win) document.getElementById('dlWin').href = win.browser_download_url;
-          if (apk) document.getElementById('dlAndroid').href = apk.browser_download_url;
+          // Android не берётся из «последнего» релиза: он десктопный, и приложенный к нему APK
+          // устаревал (люди скачивали 0.1.12). Кнопка ведёт на постоянный релиз «android».
         })
         .catch(() => {});
 
