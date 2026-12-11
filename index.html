@@ -1087,7 +1087,7 @@
             <div class="hero-actions">
               <a class="btn-primary" href="#download" id="heroDownloadBtn">
                 <span data-i18n="hero.cta">Скачать</span>
-                <span class="btn-ver ver-tag">0.2.18</span>
+                <span class="btn-ver">macOS <span class="ver-tag">0.2.18</span></span>
                 <span class="btn-arrow" aria-hidden="true">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v9.5m0 0L4.25 8.25M8 12l3.75-3.75" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
@@ -1292,7 +1292,7 @@
             На macOS открой образ DMG и запусти установщик внутри. На Windows просто открой setup.exe.
           </p>
           <p class="download-meta-line">
-            <span data-i18n="dl.current">Свежая версия:</span>
+            <span data-i18n="dl.current">Версия macOS:</span>
             <strong id="releaseVersion">v0.2.18</strong>
           </p>
         </div>
@@ -1315,9 +1315,9 @@
               <span class="dl-action" data-i18n="dl.btn">Скачать .dmg</span>
             </a>
 
-            <a class="dl-row" id="dlWin" href="https://github.com/andreysuperfly/warhol-player-releases/releases/download/v0.2.17/Warhol-Player-0.2.17-setup.exe">
+            <a class="dl-row" id="dlWin" href="https://github.com/andreysuperfly/warhol-player-releases/releases/download/v0.2.23/Warhol-Player-0.2.23-setup.exe">
               <div class="dl-info">
-                <span class="dl-title" data-i18n="dl.win.t">Windows</span>
+                <span class="dl-title"><span data-i18n="dl.win.t">Windows</span> <span id="winReleaseVersion">v0.2.23</span></span>
                 <span class="dl-sub" data-i18n="dl.win.s">Windows 10 и 11</span>
               </div>
               <span class="dl-action" data-i18n="dl.btnWin">Скачать .exe</span>
@@ -1489,7 +1489,7 @@
           'f6.d': 'Управляй музыкой голосом или из ИИ-агентов: встроенный MCP для Claude и Cursor, команды Siri и поддержка Яндекс Алисы.',
           'dl.title': 'Забирай Warhol Player',
           'dl.lead': 'На macOS открой образ DMG и запусти установщик внутри. На Windows просто открой setup.exe.',
-          'dl.current': 'Свежая версия:',
+          'dl.current': 'Версия macOS:',
           'dl.arm.t': 'macOS (Apple Silicon)',
           'dl.arm.s': 'Для Mac на M1, M2, M3, M4',
           'dl.intel.t': 'macOS (Intel)',
@@ -1568,7 +1568,7 @@
           'f6.d': 'Control playback by voice or from AI agents with built-in MCP for Claude and Cursor, Siri Shortcuts and Yandex Alice.',
           'dl.title': 'Get Warhol Player',
           'dl.lead': 'On macOS, open the DMG and run the installer inside. On Windows, run setup.exe.',
-          'dl.current': 'Latest release:',
+          'dl.current': 'macOS version:',
           'dl.arm.t': 'macOS (Apple Silicon)',
           'dl.arm.s': 'For M1, M2, M3 and M4 Macs',
           'dl.intel.t': 'macOS (Intel)',
@@ -1730,14 +1730,36 @@
           const findAsset = pred => rel.assets.find(a => pred(a.name));
           const arm = findAsset(n => n.endsWith('.dmg') && !n.includes('Intel'));
           const intel = findAsset(n => n.endsWith('-Intel.dmg'));
-          const win = findAsset(n => n.endsWith('setup.exe'));
           if (arm) document.getElementById('dlMacArm').href = arm.browser_download_url;
           if (intel) document.getElementById('dlMacIntel').href = intel.browser_download_url;
-          if (win) document.getElementById('dlWin').href = win.browser_download_url;
           // Android не берётся из «последнего» релиза: он десктопный, и приложенный к нему APK
           // устаревал (люди скачивали 0.1.12). Кнопка ведёт на постоянный релиз «android».
         })
         .catch(() => {});
+
+      // Windows has its own release cadence; GitHub's Latest badge can be macOS-only.
+      async function updateWindowsDownload() {
+        const releasesUrl = 'https://api.github.com/repos/andreysuperfly/warhol-player-releases/releases';
+        const pageSize = 30;
+        for (let page = 1; ; page++) {
+          const response = await fetch(`${releasesUrl}?per_page=${pageSize}&page=${page}`);
+          if (!response.ok) return;
+          const releases = await response.json();
+          if (!Array.isArray(releases)) return;
+          for (const release of releases) {
+            if (release.draft || release.prerelease || !/^v\d+\.\d+\.\d+$/.test(release.tag_name)) continue;
+            const installer = release.assets?.find(asset =>
+              asset.name === `Warhol-Player-${release.tag_name.slice(1)}-setup.exe` &&
+              asset.state === 'uploaded' && asset.browser_download_url);
+            if (!installer) continue;
+            document.getElementById('dlWin').href = installer.browser_download_url;
+            document.getElementById('winReleaseVersion').textContent = release.tag_name;
+            return;
+          }
+          if (releases.length < pageSize) return;
+        }
+      }
+      updateWindowsDownload().catch(() => {});
 
       applyLang(lang);
       syncAccent();

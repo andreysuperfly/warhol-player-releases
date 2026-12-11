@@ -3,19 +3,20 @@
 > **🌐 Сайт плеера с обзором возможностей и живыми режимами:**
 > **https://andreysuperfly.github.io/warhol-player-releases/**
 
-## [⬇ Скачать плеер / Download latest version](https://github.com/andreysuperfly/warhol-player-releases/releases/latest)
+## ⬇ Скачать плеер / Downloads
 
-**Музыка и видео на macOS и Windows.** Выберите установщик в разделе **Assets** на странице последнего релиза:
+На [странице загрузок](https://andreysuperfly.github.io/warhol-player-releases/#download) у каждой платформы своя ссылка. Релиз с пометкой **Latest** на GitHub может содержать установщики только для macOS.
 
-| Компьютер | Какой файл скачать |
+| Платформа / Platform | Скачать / Download |
 | --- | --- |
-| Mac с Apple Silicon (M1, M2, M3 и новее) | `Warhol-Player-<версия>.dmg` |
-| Mac с процессором Intel | `Warhol-Player-<версия>-Intel.dmg` |
-| Windows | `Warhol-Player-<версия>-setup.exe` |
+| macOS (Apple Silicon) | [Apple Silicon (.dmg)](https://andreysuperfly.github.io/warhol-player-releases/#dlMacArm) |
+| macOS (Intel) | [Intel (.dmg)](https://andreysuperfly.github.io/warhol-player-releases/#dlMacIntel) |
+| Windows 10 / 11 | [Windows (.exe)](https://andreysuperfly.github.io/warhol-player-releases/#dlWin) |
+| Android (arm64) | [Android (.apk)](https://github.com/andreysuperfly/warhol-player-releases/releases/tag/android) |
 
 На Mac откройте `.dmg` и запустите установщик `.pkg` внутри. На Windows запустите `setup.exe`.
 
-**English:** [Download the latest release](https://github.com/andreysuperfly/warhol-player-releases/releases/latest), expand **Assets**, and choose the installer for your computer from the table above. Open the `.dmg` and run the `.pkg` installer inside on macOS, or run `setup.exe` on Windows.
+**English:** Use the link for your platform above. GitHub’s **Latest** release may contain only macOS installers. Open the `.dmg` and run the `.pkg` installer inside on macOS, or run `setup.exe` on Windows.
 
 [Все версии и список изменений / All releases](https://github.com/andreysuperfly/warhol-player-releases/releases)
 
