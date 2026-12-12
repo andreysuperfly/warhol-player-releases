@@ -98,12 +98,33 @@
   @media(max-width:470px) {.container{width:calc(100% - 28px)}.intro{margin-top:19px;border-radius:18px}.brand{font-size:.84rem}.brand img{width:24px;height:24px}.head-inner{min-height:57px}.head-actions .btn{font-size:.75rem;padding-inline:8px}.facts{gap:6px}.fact{padding:10px 8px}.fact strong{font-size:1.1rem}.fact span{font-size:.76rem}.section>summary{padding:13px 12px}.content{padding:1px 12px 12px}.cap-header .btn{min-height:34px;padding:6px 9px;font-size:.74rem}}
   @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
   @media print {body{color:#222;background:#fff}.header,.contents,.quick,.footer,.cap-header button,.plus{display:none!important}.grid{display:block}.section,.intro{border-color:#ccc;background:#fff}.content,.scope,.lead{color:#222}a,code{color:#222}}
+  :root {--bg:#111114;--ink:#f7f5f0;--soft:#a9a7b0;--line:rgba(247,245,240,.15);--panel:#1b1b21;--panel-strong:#24242b;--highlight:#d9868f;--highlight-ink:#111114;--bar:#111114}
+  html[data-theme="light"] {--bg:#f6f3ec;--ink:#111114;--soft:#504e58;--line:rgba(17,17,20,.17);--panel:#ece7dc;--panel-strong:#e2dcd0;--highlight:#a64d56;--highlight-ink:#fff}
+  .container{width:min(calc(100% - 44px), 1144px)}
+  .intro{padding:clamp(23px,6vw,66px) 0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-top:8px}
+  .facts{gap:0;border-bottom:1px solid var(--line);margin-top:0;}
+  .fact{border:0;border-radius:0;background:none;}
+  .facts li+li{border-left:1px solid var(--line)}
+  .facts li:first-child .fact{padding-left:0}
+  .contents,.section,.inner {background:none;border-radius:0;border:0;}
+  .contents{border-right:1px solid var(--line);padding-left:0}
+  .section,.inner{border-top:1px solid var(--line);margin:0}
+  .section>summary,.inner>summary{border-radius:0;background:none}
+  .section>summary:hover,.inner>summary:hover{color:var(--highlight)}
+  .section>summary{padding-left:0;padding-right:2px}
+  .content{padding-left:0;padding-right:2px}
+  .plus{border:0;border-radius:0;width:19px;height:19px;color:var(--soft)}
+  .section>summary .section-label {color:var(--soft);font-size:.68rem}
+  .special-formats {display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:5px}
+  .performance-hook{font-size:clamp(1.13rem,2.4vw,1.36rem);letter-spacing:-.02em}
+  @media(max-width:820px) {.contents{border-right:0;border-bottom:1px solid var(--line);padding:4px 0 12px}}
+  @media(max-width:470px) {.container{width:calc(100% - 32px)}.intro{padding-top:27px}.facts li+li .fact{padding-left:8px}}
   </style>
 </head>
 <body>
   <a class="skip" href="#details">К спецификации</a>
   <header class="header"><div class="container head-inner">
-    <a class="brand" href="./" aria-label="Warhol Player — на главную"><img src="assets/icon.png" alt="" width="30" height="30">Warhol Player</a>
+    <a class="btn back" href="./"><span aria-hidden="true">←</span> Назад на главную</a>
     <div class="head-actions"><button class="btn" type="button" id="theme" hidden aria-pressed="false">Светлая тема</button><a class="btn" href="./#download">Скачать</a></div>
   </div></header>
   <main class="container">
@@ -134,69 +155,69 @@
 </thead>
 <tbody>
 <tr class="odd">
-<td>P0 · понятно всем</td>
+<td>Главное</td>
 <td>Музыка и видео в одном окне</td>
 <td>Открыть трек, альбом, папку или фильм без смены программы.</td>
 </tr>
 <tr class="even">
-<td>P0</td>
+<td>Главное</td>
 <td>Живая медиатека</td>
 <td>Папки как вкладки, список, избранное, поиск и возобновление; файлы можно оставить там, где они лежат.</td>
 </tr>
 <tr class="odd">
-<td>P0</td>
+<td>Главное</td>
 <td>Волна и видеокадры вдоль шкалы</td>
 <td>Видно, куда перематываешь, даже до того, как начинаешь слушать или смотреть оттуда.</td>
 </tr>
 <tr class="even">
-<td>P0</td>
+<td>Главное</td>
 <td>Радио, подкасты, аудиокниги</td>
 <td>Открываются отдельно от музыки, но управляются тем же плеером.</td>
 </tr>
 <tr class="odd">
-<td>P0</td>
+<td>Главное</td>
 <td>Скачать, конвертировать, обрезать, записать</td>
 <td>Повседневные операции без отдельного редактора для каждого действия.</td>
 </tr>
 <tr class="even">
-<td>P1 · отличия</td>
+<td>Особенности</td>
 <td>Обложки, тексты и карточки фильмов/сериалов</td>
 <td>Библиотека остаётся читаемой даже у файлов с плохими тегами.</td>
 </tr>
 <tr class="odd">
-<td>P1</td>
+<td>Особенности</td>
 <td>Слушать/смотреть доступную часть торрента</td>
 <td>Не обязательно ждать завершения всего задания; нужен достаточный буфер и доступные части.</td>
 </tr>
 <tr class="even">
-<td>P1</td>
+<td>Особенности</td>
 <td>Пульт по QR, системные клавиши и сценарии</td>
 <td>Управление воспроизведением с телефона или через систему.</td>
 </tr>
 <tr class="odd">
-<td>P1</td>
+<td>Особенности</td>
 <td>Навигация в большой библиотеке</td>
 <td>Вкладки, поиск по каталогу и умные фильтры без постоянного перечитывания файлов с диска.</td>
 </tr>
 <tr class="even">
-<td>P2 · для энтузиаста</td>
+<td>Точная настройка</td>
 <td>Hi‑Res, внешний ЦАП, bit-perfect, DSP, VST3/AU</td>
 <td>Можно выбрать либо тракт без обработки, либо настроенную цепочку эффектов. Это разные цели.</td>
 </tr>
 <tr class="odd">
-<td>P2</td>
+<td>Точная настройка</td>
 <td>Точные аудио/видео-настройки, инструменты монтажа и диагностики</td>
 <td>Контроль над выводом, кадрами, субтитрами, форматом и журналами.</td>
 </tr>
 <tr class="even">
-<td>P3 · техническое</td>
+<td>Устройство</td>
 <td>Rust, SQLite, очереди фоновых работ, замеры, API</td>
 <td>Объясняет ограничения, масштаб и устройство; не подменяет пользовательскую ценность.</td>
 </tr>
 </tbody>
 </table></div>
 </div></details>
-        <details class="section" id="everyday"><summary><h2 class="section-text"><span class="section-label">Музыка, видео и медиатека</span><span class="section-title">01 / Главное</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><h3 id="музыка-и-локальная-библиотека">Музыка и локальная библиотека</h3>
+        <details class="section" id="everyday"><summary><h2 class="section-text"><span class="section-label">01 / Главное</span><span class="section-title">Музыка, видео и медиатека</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><h3 id="музыка-и-локальная-библиотека">Музыка и локальная библиотека</h3>
 <ul>
 <li>Открытие файла или папки, перенос перетаскиванием, обычные плейлисты и папки-вкладки. Можно держать музыку, видео, книги, радио и другие источники отдельно. Вкладка хранит ссылки на пути, а не обязательно копии медиа.</li>
 <li>Список, снимок текущей очереди и прокрутка к тому, что играет; перестановка, сортировка, избранное, история и умные подборки: «Недавно», «Новинки», «Часто», «Давно», «Любимое». «Новинки» опираются на год, «Недавно» на добавление; счётчики истории работают на данных самой библиотеки.</li>
@@ -221,7 +242,7 @@
 </ul>
 </div></details>
 <details class="section" id="formats" open><summary><h2 class="section-text"><span class="section-label">02 / Форматы</span><span class="section-title">Аудио, видео, CUE и SACD</span></h2><span class="plus" aria-hidden="true"></span></summary>
-<div class="content"><p>Это <strong>полные списки расширений, распознаваемых библиотекой при импорте</strong> на указанной ревизии, без учёта регистра. Формат файла, контейнер, кодек внутри и возможности конкретной сборки — разные вещи. Прямое открытие через libmpv/FFmpeg в отдельных случаях может распознать содержимое, не заявленное фильтром медиатеки; это не официальное обещание поддержки любого файла.</p>
+<div class="content"><p class="special-formats"><strong>SACD ISO</strong> <code>.iso</code> · <strong>CUE</strong> <code>.cue</code></p><p>Образы SACD и CUE входят отдельно от 29 аудио- и 20 видеорасширений. Другие ISO не заявлены.</p><p>Это <strong>полные списки расширений, распознаваемых библиотекой при импорте</strong> на указанной ревизии, без учёта регистра. Формат файла, контейнер, кодек внутри и возможности конкретной сборки — разные вещи. Прямое открытие через libmpv/FFmpeg в отдельных случаях может распознать содержимое, не заявленное фильтром медиатеки; это не официальное обещание поддержки любого файла.</p>
 
 <details class="inner" id="audio-formats" open><summary>Аудио <span class="count">29 расширений</span><span class="plus" aria-hidden="true"></span></summary><div class="inner-body"><ul class="format-chips" aria-label="Расширения"><li><code>mp3</code></li><li><code>m4a</code></li><li><code>m4b</code></li><li><code>aac</code></li><li><code>flac</code></li><li><code>wav</code></li><li><code>wave</code></li><li><code>aif</code></li><li><code>aiff</code></li><li><code>aifc</code></li><li><code>caf</code></li><li><code>alac</code></li><li><code>ogg</code></li><li><code>oga</code></li><li><code>opus</code></li><li><code>wma</code></li><li><code>ape</code></li><li><code>wv</code></li><li><code>mka</code></li><li><code>mpc</code></li><li><code>tta</code></li><li><code>dsf</code></li><li><code>dff</code></li><li><code>ac3</code></li><li><code>dts</code></li><li><code>mp2</code></li><li><code>amr</code></li><li><code>au</code></li><li><code>snd</code></li></ul></div></details>
 <details class="inner" id="video-formats" open><summary>Видео <span class="count">20 расширений</span><span class="plus" aria-hidden="true"></span></summary><div class="inner-body"><ul class="format-chips" aria-label="Расширения"><li><code>mp4</code></li><li><code>m4v</code></li><li><code>mov</code></li><li><code>mkv</code></li><li><code>webm</code></li><li><code>avi</code></li><li><code>wmv</code></li><li><code>flv</code></li><li><code>mpg</code></li><li><code>mpeg</code></li><li><code>ts</code></li><li><code>m2ts</code></li><li><code>mts</code></li><li><code>3gp</code></li><li><code>ogv</code></li><li><code>vob</code></li><li><code>rm</code></li><li><code>rmvb</code></li><li><code>asf</code></li><li><code>divx</code></li></ul></div></details>
@@ -252,7 +273,7 @@
 </ul>
 </div></details>
 </div></details>
-<details class="section" id="sound"><summary><h2 class="section-text"><span class="section-label">Аудиофильские настройки и плагины</span><span class="section-title">03 / Звук</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><ul>
+<details class="section" id="sound"><summary><h2 class="section-text"><span class="section-label">03 / Звук</span><span class="section-title">Аудиофильские настройки и плагины</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><ul>
 <li><strong>Выбор выхода:</strong> пользователь выбирает доступное устройство/ЦАП, включая поддерживаемые системой выходы. На macOS в коде есть переключение на доступные AirPlay-аудиовыходы и обратно; это не обещание Google Cast, DLNA или передачи видео по AirPlay. Отдельно доступны управление каналами, эксклюзивным режимом и буфером там, где это поддерживает звуковой бэкенд.</li>
 <li><strong>Bit-perfect:</strong> приложение показывает диагностический статус по известным параметрам. Для него важны отключённые FX/Atmos/ReplayGain, громкость 100%, скорость 1×, отсутствие лишнего преобразования каналов и совпадение частот источника, выхода и устройства. Если частота неизвестна, результат может быть неопределённым. Это <strong>не побитовое измерение на выходе ЦАПа</strong>: системный микшер, драйвер и физическое устройство остаются отдельными звеньями. Для lossless-файла это относится к декодированному PCM, а не к передаче исходных байтов FLAC. Для DSD не обещаны native DSD или DoP.</li>
 <li><strong>Частота устройства:</strong> на macOS есть опциональная автоматическая подстройка частоты вывода. Она зависит от устройства и системных ограничений и не означает автоматическую смену всех параметров либо гарантированный эксклюзивный выход.</li>
@@ -261,7 +282,7 @@
 <li><strong>SACD и DSD:</strong> разбор поддерживаемого SACD-образа, выбор области стерео/многоканал, открытие извлечённых треков и DSF как отдельный формат. Качество и формат физического выхода не следует выводить из одного факта импорта.</li>
 <li><strong>Atmos:</strong> на macOS отдельный путь для E‑AC‑3 JOC через проигрыватель Apple, с опциональным извлечением дорожки из MKV и пространственным выводом на совместимых устройствах. TrueHD Atmos может распознаться, но этот маршрут его не воспроизводит как пространственный звук. Не обещает декодирование всех Dolby-форматов, вывод объектов на любой HDMI-ресивер или сертификацию Dolby; включённый режим учитывается при оценке bit-perfect.</li>
 </ul>
-</div></details><details class="section" id="sources"><summary><h2 class="section-text"><span class="section-label">Радио, подкасты, торренты и загрузки</span><span class="section-title">04 / Источники</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><ul>
+</div></details><details class="section" id="sources"><summary><h2 class="section-text"><span class="section-label">04 / Источники</span><span class="section-title">Радио, подкасты, торренты и загрузки</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><ul>
 <li><strong>Интернет-радио:</strong> подборки, Radio Browser через палитру (имя, страна, жанр, популярные), прослушивание перед добавлением с возвратом к основному звуку, добавление по адресу, импорт списка и перенос настроенного списка. Поддержаны прямые потоки, ссылки PLS/M3U и распознаваемый HLS. Проверка адреса и повторное подключение при обрыве/зависании с увеличивающейся задержкой. Эфир, каталоги, региональная доступность и качество связи не под контролем Warhol; буфер не равен перемотке эфира.</li>
 <li><strong>Подкасты:</strong> подписка на RSS, распознавание поддерживаемых ссылок Apple Podcasts/iTunes, список выпусков и управление подписками, перенос списка через OPML. Это не импорт платного контента или синхронизация закрытого аккаунта.</li>
 <li><strong>Плейлисты:</strong> импорт M3U/M3U8/PLS, экспорт M3U8. Ссылки на станции и локальные дорожки не превращаются в новые копии файлов.</li>
@@ -269,7 +290,7 @@
 <li><strong>Сериалы:</strong> определение номера сезона/серии из имён и папок, представление сезона и порядок эпизодов, продолжение просмотра и предпочтения дорожек/субтитров для сезона. Разбор имён эвристический, не каждое произвольное имя будет опознано. Это организация доступных пользователю файлов, а не каталог подписочного стриминга.</li>
 <li><strong>Загрузка по URL:</strong> YouTube и другие адреса, которые поддерживает используемая версия yt-dlp. Из палитры или панели загрузки можно выбрать видео или извлечение звука, папку раздельно для звука и видео, качества Best/1080p/720p/480p, M4A/MP3, предпочтение H.264, субтитры, SponsorBlock (отметить/удалить/выключить) и лимит явного плейлиста. Поддержка сайта меняется; вход, региональные ограничения, cookies и наличие подходящих потоков влияют на результат. Права на скачивание определяет источник и правообладатель. Warhol не является сервисом обхода DRM.</li>
 </ul>
-</div></details><details class="section" id="metadata"><summary><h2 class="section-text"><span class="section-label">Обложки, тексты, Spotify и рейтинги</span><span class="section-title">05 / Метаданные</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><div class="table-wrap" role="region" aria-label="Таблица: прокручивается по горизонтали" tabindex="0"><table>
+</div></details><details class="section" id="metadata"><summary><h2 class="section-text"><span class="section-label">05 / Метаданные</span><span class="section-title">Обложки, тексты, Spotify и рейтинги</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><div class="table-wrap" role="region" aria-label="Таблица: прокручивается по горизонтали" tabindex="0"><table>
 <thead>
 <tr class="header">
 <th>Задача</th>
@@ -316,7 +337,7 @@
 </tbody>
 </table></div>
 <p>Даже если теги пустые, корректно записанные исполнитель и название в имени файла помогают поиску. Сетевой результат и цифра слушателей зависят от провайдера и могут меняться.</p>
-</div></details><details class="section" id="tools"><summary><h2 class="section-text"><span class="section-label">Редактор, конвертер, запись и пульт</span><span class="section-title">06 / Инструменты</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><h3 id="конвертер-и-редактор">Конвертер и редактор</h3>
+</div></details><details class="section" id="tools"><summary><h2 class="section-text"><span class="section-label">06 / Инструменты</span><span class="section-title">Редактор, конвертер, запись и пульт</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><h3 id="конвертер-и-редактор">Конвертер и редактор</h3>
 <div class="table-wrap" role="region" aria-label="Таблица: прокручивается по горизонтали" tabindex="0"><table>
 <thead>
 <tr class="header">
@@ -362,7 +383,7 @@
 <li><strong>macOS Siri и «Команды»:</strong> воспроизвести исполнителя, пауза, следующий трек и действия через <code>warhol://</code> при включённом внешнем управлении. <strong>Яндекс Алиса:</strong> адаптер вебхука в коде, для реальной работы требуется отдельно настроенный навык и защищённый мост. Это не встроенный ассистент и не причина открывать локальные служебные порты в интернет.</li>
 <li><strong>Поставка:</strong> DMG для Apple Silicon и отдельная сборка Intel; код предусматривает установщик Windows x64, но отдельные возможности требуют совместимой системы, актуального драйвера и правильно собранного пакета. В комплекте сборок предусмотрены libmpv, FFmpeg/ffprobe, yt-dlp и Deno; наличие уже опубликованного артефакта на скачивание проверяют отдельно. Linux не заявлен как готовая настольная сборка продукта.</li>
 </ul>
-</div></details><details class="section" id="performance"><summary><h2 class="section-text"><span class="section-label">Производительность и замеры</span><span class="section-title">07 / Технологии</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><h3 id="что-позволяет-держать-крупный-каталог">Что позволяет держать крупный каталог</h3>
+</div></details><details class="section" id="performance"><summary><h2 class="section-text"><span class="section-label">07 / Технологии</span><span class="section-title">Производительность и замеры</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><p class="performance-hook"><strong>Вся коллекция под рукой. Даже если её давно пора разобрать.</strong></p><p>Открой папку и включи первый трек. Warhol добавит остальное в фоне, достроит волну и найдёт следующий альбом, пока музыка играет. Файлы останутся там, где ты их хранишь.</p><ul class="performance-facts"><li><strong>10,21 с</strong> на импорт 60 000 WAV-путей в нативном тесте на Mac.</li><li><strong>Около 48 мс</strong> на чтение готовой тестовой базы на 60 000 строк.</li><li><strong>62–63 мс</strong> на один фоновый поиск в тестовой коллекции.</li></ul><details class="inner methodology"><summary>Как измеряли и с чем сравнивали<span class="plus" aria-hidden="true"></span></summary><div class="inner-body"><h3 id="что-позволяет-держать-крупный-каталог">Что позволяет держать крупный каталог</h3>
 <ul>
 <li><strong>Rust, egui/eframe, libmpv.</strong> Интерфейс, модель, проигрывание, системная интеграция, загрузки, запись, эффекты, пульт и обновления разнесены по отдельным крейтам. Видео и декодирование не реализованы заново в виджетах. Это упрощает изолированные тесты, но не делает программу автоматически свободной от утечек, гонок и нагрузок.</li>
 <li><strong>SQLite, схема 2.</strong> Трек и строка плейлиста — разные сущности: один путь/подтрек хранится как один трек и может присутствовать в разных представлениях. Транзакционная запись, WAL, проверка и безопасная миграция старой JSON-базы без подмены существующей при сбое. Нет требования сканировать каждый файл, чтобы открыть уже сохранённый каталог, но стартовая загрузка модели в память не является полностью ленивой.</li>
@@ -452,7 +473,7 @@
 </tbody>
 </table></div>
 <p>Другие строки отчёта с неоткрытым файлом исключены как несопоставимые. Отдельно в Warhol с копией настоящей библиотеки изменение после оптимизации того прогона: <strong>9,4% → 6,2%</strong> CPU на музыке и <strong>21,6% → 19,4%</strong> на видео. При полностью перекрытом окне в том же отчёте: <strong>2,7%</strong> и <strong>12,9%</strong> соответственно; это не замеры батареи. Ни эти данные, ни результаты SQLite не доказывают, что Warhol самый быстрый или самый лёгкий из конкурентов. Корректная публичная фраза: <strong>«Есть нативная проверка импорта 60 000 файловых путей и замеры поиска в готовой базе на 100 000 тестовых строк»</strong>.</p>
-</div></details><details class="section" id="reference"><summary><h2 class="section-text"><span class="section-label">Краткое описание и поисковые термины</span><span class="section-title">08 / Справка</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><p><strong>Краткое описание:</strong> Warhol Player — бесплатный медиаплеер для Mac и Windows. Воспроизводит музыку и видео, держит большие локальные медиатеки, находит обложки и тексты, открывает радио, подкасты и торренты. Включает конвертацию, обрезку, запись экрана и звука, управление с телефона, настройку ЦАПа и аудиоэффекты.</p>
+</div></details></div></details><details class="section" id="reference"><summary><h2 class="section-text"><span class="section-label">08 / Справка</span><span class="section-title">Краткое описание и поисковые термины</span></h2><span class="plus" aria-hidden="true"></span></summary><div class="content"><p><strong>Краткое описание:</strong> Warhol Player — бесплатный медиаплеер для Mac и Windows. Воспроизводит музыку и видео, держит большие локальные медиатеки, находит обложки и тексты, открывает радио, подкасты и торренты. Включает конвертацию, обрезку, запись экрана и звука, управление с телефона, настройку ЦАПа и аудиоэффекты.</p>
 <p><strong>Short description (EN):</strong> Warhol Player is a free desktop media player for macOS and Windows. It combines local music and video playback, folder-based libraries, internet radio, podcast feeds, torrent playback while downloading, media conversion, trimming, capture, phone remote control and advanced audio output options.</p>
 <p><strong>Синонимические группы:</strong> «медиаплеер для Mac и Windows / music and video player»; «плеер для большой музыкальной коллекции / large local music library»; «FLAC, Hi-Res, SACD, CUE, аудиокниги / lossless audio, DSD, spoken word»; «видеоплеер с субтитрами / MKV, MP4, subtitles»; «интернет-радио / radio station finder»; «плеер с ЦАПом и эквалайзером / DAC output, EQ, VST3, Audio Units»; «торрент-плеер / play while downloading»; «обрезка видео и аудио / local media trimmer»; «запись экрана и звука / screen and audio recorder»; «пульт с телефона / QR remote control»; «обложки и тексты / cover art and synchronized lyrics».</p>
 <p><strong>Что плеер не обещает:</strong> «любой формат», «работает с DRM», «мгновенно импортирует 60 000 файлов», «самый быстрый», «всегда bit-perfect», «скачивает Spotify», «синхронизирует всю медиатеку с Android», «полная поддержка Atmos на любом железе», «гарантированно скачивает любой URL». Поисковые метки помогают описывать продукт, но сам файл не публикуется в поисковых системах автоматически.</p>
