@@ -1092,6 +1092,10 @@
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v9.5m0 0L4.25 8.25M8 12l3.75-3.75" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
               </a>
+              <a class="btn-ghost" href="specification.html" data-spec-link>
+                <span data-i18n="hero.spec">Подробнее</span>
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"/></svg>
+              </a>
               <a class="btn-ghost" href="https://github.com/andreysuperfly/warhol-player-releases/releases" target="_blank" rel="noopener">
                 <span data-i18n="hero.releases">Все версии</span>
                 <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11L11 5m0 0H6.5M11 5v4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1206,8 +1210,9 @@
         <div class="index-sticky">
           <h2 data-i18n="feat.title">Что ещё умеет Warhol</h2>
           <p data-i18n="feat.lead">
-            Написан на Rust — стартует моментально, не греет ноутбук и не тормозит на огромных папках.
+            Плеер написан на Rust. Поиск, импорт больших папок и подготовка волны работают в фоне.
           </p>
+          <a class="btn-ghost" href="specification.html" data-spec-link data-i18n="feat.spec">Вся спецификация →</a>
         </div>
 
         <div class="index-list">
@@ -1220,7 +1225,7 @@
             <p data-i18n="f2.d">Записывай экран со звуком компьютера или выхватывай системный звук одной кнопкой — без сторонних утилит.</p>
           </div>
           <div class="index-row">
-            <h3 data-i18n="f3.t">Любые форматы</h3>
+            <h3 data-i18n="f3.t">Широкая поддержка форматов</h3>
             <p data-i18n="f3.d">FLAC, ALAC, WAV, AIFF, MP3, AAC, Opus, DSD, CUE-листы, MKV, MP4, MOV, WebM и потоковое радио.</p>
           </div>
           <div class="index-row">
@@ -1474,12 +1479,14 @@
           'cinema.cap1': 'Видеосцена: высоту кадра можно свободно тянуть за нижний край.',
           'cinema.cap2': 'Компактная полоса с волной и обложкой — живёт поверх окон и не мешает делам.',
           'feat.title': 'Что ещё умеет Warhol',
-          'feat.lead': 'Написан на Rust — стартует моментально, не греет ноутбук и не тормозит на огромных папках.',
+          'feat.lead': 'Плеер написан на Rust. Поиск, импорт больших папок и подготовка волны работают в фоне.',
+          'feat.spec': 'Вся спецификация →',
+          'hero.spec': 'Подробнее',
           'f1.t': 'Редактор и конвертер',
           'f1.d': 'Вырежи нужный фрагмент трека или ролика, сожми или перегони файлы в MP3, FLAC, WAV, ALAC и AIFF прямо внутри приложения.',
           'f2.t': 'Запись экрана и звука',
           'f2.d': 'Записывай экран со звуком компьютера или выхватывай системный звук одной кнопкой — без сторонних утилит.',
-          'f3.t': 'Любые форматы',
+          'f3.t': 'Широкая поддержка форматов',
           'f3.d': 'FLAC, ALAC, WAV, AIFF, MP3, AAC, Opus, DSD, CUE-листы, MKV, MP4, MOV, WebM и потоковое радио.',
           'f4.t': 'Цвета из обложки',
           'f4.d': 'Палитра мягко подстраивается под текущий альбом. Плюс две темы на выбор: глубокая тёмная и тёплая бумажная.',
@@ -1553,12 +1560,14 @@
           'cinema.cap1': 'Video Scene: drag the bottom edge of the frame to resize freely.',
           'cinema.cap2': 'Compact bar with artwork and waveform floating above other windows.',
           'feat.title': 'What else Warhol does',
-          'feat.lead': 'Built in Rust for instant startup, low battery drain and snappy scrolling on huge folders.',
+          'feat.lead': 'Built in Rust, with background search, folder import and waveform preparation.',
+          'feat.spec': 'Full specification (RU) →',
+          'hero.spec': 'Details (RU)',
           'f1.t': 'Trim & convert',
           'f1.d': 'Cut a clip from any track or video, or convert to MP3, FLAC, WAV, ALAC and AIFF without opening another app.',
           'f2.t': 'Screen & audio capture',
           'f2.d': 'Record your screen with computer audio or grab system sound in one click.',
-          'f3.t': 'Every format',
+          'f3.t': 'Wide format support',
           'f3.d': 'FLAC, ALAC, WAV, AIFF, MP3, AAC, Opus, DSD, CUE sheets, MKV, MP4, MOV, WebM and radio streams.',
           'f4.t': 'Cover-driven colors',
           'f4.d': 'Surfaces adapt to the current album art. Switch anytime between deep Dark and warm Paper themes.',
@@ -1660,6 +1669,9 @@
 
       function applyLang(nextLang) {
         lang = nextLang;
+        document.querySelectorAll('[data-spec-link]').forEach(link => {
+          link.href = lang === 'en' ? 'specification.html?from=en' : 'specification.html';
+        });
         document.documentElement.lang = lang;
         langBtn.textContent = lang === 'ru' ? 'EN' : 'RU';
         document.querySelectorAll('[data-i18n]').forEach(el => {
