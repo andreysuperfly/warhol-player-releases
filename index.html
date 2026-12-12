@@ -1092,7 +1092,7 @@
             <div class="hero-actions">
               <a class="btn-primary" href="#download" id="heroDownloadBtn">
                 <span data-i18n="hero.cta">Скачать</span>
-                <span class="btn-ver">macOS <span class="ver-tag">0.2.18</span></span>
+                <span class="btn-ver">macOS <span class="ver-tag">0.2.26</span></span>
                 <span class="btn-arrow" aria-hidden="true">
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v9.5m0 0L4.25 8.25M8 12l3.75-3.75" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </span>
@@ -1302,13 +1302,13 @@
           </p>
           <p class="download-meta-line">
             <span data-i18n="dl.current">Версия macOS:</span>
-            <strong id="releaseVersion">v0.2.18</strong>
+            <strong id="releaseVersion">v0.2.26</strong>
           </p>
         </div>
 
         <div>
           <div class="download-rows">
-            <a class="dl-row" id="dlMacArm" href="https://github.com/andreysuperfly/warhol-player-releases/releases/download/v0.2.18/Warhol-Player-0.2.18.dmg">
+            <a class="dl-row" id="dlMacArm" href="https://github.com/andreysuperfly/warhol-player-releases/releases/download/v0.2.26/Warhol-Player-0.2.26.dmg">
               <div class="dl-info">
                 <span class="dl-title" data-i18n="dl.arm.t">macOS (Apple Silicon)</span>
                 <span class="dl-sub" data-i18n="dl.arm.s">Для Mac на M1, M2, M3, M4</span>
@@ -1316,7 +1316,7 @@
               <span class="dl-action" data-i18n="dl.btn">Скачать .dmg</span>
             </a>
 
-            <a class="dl-row" id="dlMacIntel" href="https://github.com/andreysuperfly/warhol-player-releases/releases/download/v0.2.18/Warhol-Player-0.2.18-Intel.dmg">
+            <a class="dl-row" id="dlMacIntel" href="https://github.com/andreysuperfly/warhol-player-releases/releases/download/v0.2.26/Warhol-Player-0.2.26-Intel.dmg">
               <div class="dl-info">
                 <span class="dl-title" data-i18n="dl.intel.t">macOS (Intel)</span>
                 <span class="dl-sub" data-i18n="dl.intel.s">Для Mac на процессоре Intel</span>
@@ -1737,16 +1737,17 @@
       fetch('https://api.github.com/repos/andreysuperfly/warhol-player-releases/releases/latest')
         .then(r => r.ok ? r.json() : null)
         .then(rel => {
-          if (!rel || !rel.tag_name || !Array.isArray(rel.assets)) return;
-          const ver = rel.tag_name.replace(/^v/, '');
+          if (!rel || !/^v\d+\.\d+\.\d+$/.test(rel.tag_name) || !Array.isArray(rel.assets)) return;
+          const ver = rel.tag_name.slice(1);
+          const findDmg = name => rel.assets.find(a =>
+            a.name === name && a.state === 'uploaded' && a.browser_download_url);
+          const arm = findDmg(`Warhol-Player-${ver}.dmg`);
+          const intel = findDmg(`Warhol-Player-${ver}-Intel.dmg`);
+          if (!arm || !intel) return;
+          document.getElementById('dlMacArm').href = arm.browser_download_url;
+          document.getElementById('dlMacIntel').href = intel.browser_download_url;
           document.getElementById('releaseVersion').textContent = rel.tag_name;
           document.querySelectorAll('.ver-tag').forEach(el => { el.textContent = ver; });
-
-          const findAsset = pred => rel.assets.find(a => pred(a.name));
-          const arm = findAsset(n => n.endsWith('.dmg') && !n.includes('Intel'));
-          const intel = findAsset(n => n.endsWith('-Intel.dmg'));
-          if (arm) document.getElementById('dlMacArm').href = arm.browser_download_url;
-          if (intel) document.getElementById('dlMacIntel').href = intel.browser_download_url;
           // Android не берётся из «последнего» релиза: он десктопный, и приложенный к нему APK
           // устаревал (люди скачивали 0.1.12). Кнопка ведёт на постоянный релиз «android».
         })
