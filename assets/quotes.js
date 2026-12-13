@@ -17,7 +17,6 @@
     const p = (pool.length ? pool : a.posts)[randomIndex(pool.length || a.posts.length)];
     current = a; last = identity(a,p);
     $('quote').textContent = p.quote; $('artist-name').textContent = a.name;
-    $('post-number').textContent = `ПОСТ № ${p.id}`;
     $('quote-position').textContent = `${a.posts.indexOf(p)+1} / ${a.posts.length}`;
     $('source').href = p.url; $('source').hidden = false;
     $('source').setAttribute('aria-label',`Читать пост WARHOL об артисте ${a.name} (откроется в новой вкладке)`);
@@ -68,7 +67,48 @@
   $('next').addEventListener('click',()=>{if(current&&!rolling)show(current);});
   $('quick').addEventListener('click',e=>{const b=e.target.closest('button[data-name]');if(b&&!rolling)lookup(b.dataset.name);});
   const roll = $('roll'), die = roll.querySelector('.die');
-  let settledYaw = -26;
+  let settledYaw = -26, dieFrame = 0;
+  // Project the six faces into SVG. This avoids flattened CSS 3D layers in WebKit.
+  const svg = (tag, attrs) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k,v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  };
+  const corners = [[-.53,-.53],[.53,-.53],[-.53,.53],[.53,.53]];
+  const faces = [
+    [[0,0,1],[1,0,0],[0,1,0],[[0,0]],'#f7f5f0'],
+    [[0,0,-1],[-1,0,0],[0,1,0],[...corners,[-.53,0],[.53,0]],'#f0e9de'],
+    [[1,0,0],[0,0,-1],[0,1,0],[corners[0],[0,0],corners[3]],'#e8e1d5'],
+    [[-1,0,0],[0,0,1],[0,1,0],corners,'#e8e1d5'],
+    [[0,-1,0],[1,0,0],[0,0,1],[...corners,[0,0]],'#fffaf0'],
+    [[0,1,0],[1,0,0],[0,0,-1],[corners[0],corners[3]],'#dddad2']
+  ].map(([n,u,v,pips,color])=>{
+    const g=svg('g',{'data-face':pips.length});
+    g.append(svg('rect',{x:-1,y:-1,width:2,height:2,rx:.17,fill:color}));
+    pips.forEach(([cx,cy])=>g.append(svg('circle',{cx,cy,r:.135})));
+    die.append(g); return {g,n,u,v};
+  });
+  function drawDie(pitch,yaw) {
+    const x=pitch*Math.PI/180,y=yaw*Math.PI/180, cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y);
+    const rotate=([a,b,c])=>{const z=-a*sy+c*cy;return [a*cy+c*sy,b*cx-z*sx,b*sx+z*cx];};
+    for (const {g,n,u,v} of faces) {
+      const o=rotate(n), a=rotate(u), b=rotate(v), k=10.4;
+      g.style.display=o[2]>.001?'':'none';
+      if(o[2]>.001)g.setAttribute('transform',`matrix(${a[0]*k} ${a[1]*k} ${b[0]*k} ${b[1]*k} ${18+o[0]*k} ${18+o[1]*k})`);
+    }
+  }
+  drawDie(-18,settledYaw);
+  function turnDie(targetYaw) {
+    if (reduce.matches) return;
+    const start=performance.now(), from=settledYaw, distance=targetYaw-from;
+    const step=now=>{
+      if(!rolling)return;
+      const t=Math.min(1,(now-start)/650), glide=1-Math.pow(1-t,2.1);
+      drawDie(-18-22*Math.sin(Math.PI*t),from+distance*(glide-.1*Math.sin(2*Math.PI*t)*(1-t)));
+      if(t<1)dieFrame=requestAnimationFrame(step);
+    };
+    dieFrame=requestAnimationFrame(step);
+  }
   // Pointer-down feedback is visible before a touch is released; no hover dependency.
   roll.addEventListener('pointerdown',()=>{if(!rolling&&!roll.disabled)roll.classList.add('primed');});
   const unprime=()=>roll.classList.remove('primed');
@@ -80,6 +120,7 @@
   function stopRoll() {
     if (!rolling) return;
     clearTimeout(rollTimer); rollTimer = 0; rolling = false;
+    cancelAnimationFrame(dieFrame); drawDie(-18,settledYaw);
     [$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=false);
     roll.classList.remove('rolling'); roll.removeAttribute('aria-busy'); card.setAttribute('aria-busy','false');
   }
@@ -87,19 +128,15 @@
     if (rolling || !artists.length) return;
     const direction = randomIndex(2) ? 1 : -1;
     const targetYaw = settledYaw + direction * 90;
-    die.style.setProperty('--die-from', `${settledYaw}deg`);
-    die.style.setProperty('--die-to', `${targetYaw}deg`);
-    die.style.setProperty('--die-half', `${direction * 54}deg`);
-    die.style.setProperty('--die-tilt', `${direction * 11}deg`);
     rolling = true; unprime(); void roll.offsetWidth;
     [$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=true);
     roll.classList.add('rolling'); roll.setAttribute('aria-busy','true'); card.setAttribute('aria-busy','true'); close();
+    turnDie(targetYaw);
     status.textContent='Кости брошены…';
     const alternatives = artists.filter(a=>a.id!==current?.id), pool = alternatives.length ? alternatives : artists;
     const a = pool[randomIndex(pool.length)], revision = inputRevision;
     rollTimer = window.setTimeout(()=>{
       settledYaw = (targetYaw + 360) % 360;
-      die.style.setProperty('--die-y', `${settledYaw}deg`);
       stopRoll(); show(a, true, inputRevision !== revision);
     },reduce.matches?180:700);
   });
