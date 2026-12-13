@@ -155,7 +155,7 @@
   async function load() {
     $('retry').hidden=true; status.textContent='Открываем архив…';
     try {
-      const response=await fetch('assets/quotes.json?v=10');if(!response.ok)throw new Error('archive');
+      const response=await fetch('assets/quotes.json?v=11');if(!response.ok)throw new Error('archive');
       const payload=await response.json(), raw=Array.isArray(payload)?payload:payload?.artists; if(!Array.isArray(raw))throw new Error('format');
       general=Array.isArray(payload?.general)?payload.general.filter(p=>p && p.kind==='aphorism' && Number.isSafeInteger(p.id)&&typeof p.quote==='string'&&p.quote.trim()&&p.quote.length<=420&&p.url===`https://t.me/warhol/${p.id}`):[];
       artists=raw.filter(a=>typeof a.name==='string' && typeof a.id==='string' && /^[a-z0-9-]+$/.test(a.id) && Array.isArray(a.posts)).map(a=>({...a,aliases:Array.isArray(a.aliases)?a.aliases.filter(x=>typeof x==='string'):[],posts:a.posts.filter(p=>Number.isSafeInteger(p.id)&&typeof p.quote==='string'&&p.quote.trim()&&p.quote.length<=420&&p.url===`https://t.me/warhol/${p.id}`)})).filter(a=>a.posts.length);

@@ -21,3 +21,5 @@
 
 /* Editorial aphorism marker: decorative, no layout or hit-target impact. */
 .quote-card[data-kind=aphorism]::after{content:'';position:absolute;right:13px;bottom:13px;width:4px;height:4px;border-radius:50%;background:#000;opacity:.65;pointer-events:none}
+
+.chance #roll{justify-content:center}
