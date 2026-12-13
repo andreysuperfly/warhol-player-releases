@@ -31,7 +31,7 @@
     const exact = index.get(normalize(query));
     if (exact?.length === 1) { show(exact[0]); return true; }
     renderSuggestions();
-    status.textContent = suggestions.length ? 'Выберите артиста из подсказок: точного совпадения пока нет.' : 'Такого имени пока нет в каталоге. Попробуйте другое написание или бросьте кости.';
+    status.textContent = suggestions.length ? 'Выберите артиста из подсказок: точного совпадения пока нет.' : 'Такого имени пока нет в каталоге. Попробуйте другое написание или нажмите «Рандомная цитата».';
     return false;
   }
   function renderSuggestions() {

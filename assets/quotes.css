@@ -14,3 +14,6 @@
 @keyframes dice-hop{0%{transform:translate(0,0) rotate(0)}9%{transform:translate(-5px,3px) rotate(-18deg) scale(.88)}30%{transform:translate(5px,-12px) rotate(14deg) scale(1.14)}54%{transform:translate(-2px,2px) rotate(-9deg) scale(1.05,.86)}69%{transform:translate(1px,-5px) rotate(5deg)}82%{transform:translate(0,1px) rotate(-3deg) scale(1.02,.96)}100%{transform:translate(0,0) rotate(0) scale(1)}}
 @keyframes dice-turn{0%{transform:rotateX(-18deg) rotateY(-26deg)}12%{transform:rotateX(-40deg) rotateY(-60deg)}40%{transform:rotateX(170deg) rotateY(230deg)}67%{transform:rotateX(340deg) rotateY(460deg)}84%{transform:rotateX(355deg) rotateY(702deg)}100%{transform:rotateX(342deg) rotateY(694deg)}}
 @media(prefers-reduced-motion:reduce){#roll.primed .dice-stage{transform:none}#roll.rolling{background:#d8d2c7}#roll.rolling .dice-stage,#roll.rolling .die{animation:none!important}}
+
+/* In the stacked layout, suggestions must not cover the random action. */
+@media(max-width:560px){#suggestions{position:static;margin-top:8px;max-height:160px;overflow-y:auto}}
