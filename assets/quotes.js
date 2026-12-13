@@ -4,7 +4,7 @@
   const input = $('artist'), list = $('suggestions'), status = $('status'), card = $('card');
   const normalize = s => s.normalize('NFKC').trim().toLocaleLowerCase('ru').replace(/\s+/g, ' ');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let artists = [], index = new Map(), suggestions = [], active = -1, current = null, last = '', rolling = false;
+  let artists = [], general = [], index = new Map(), suggestions = [], active = -1, current = null, last = '', rolling = false;
   let inputRevision = 0, pendingSearch = null, rollTimer = 0;
   const identity = (a,p) => `${a.id}:${p.id}:${p.quote}`;
   const randomIndex = length => {
@@ -17,6 +17,8 @@
     const p = (pool.length ? pool : a.posts)[randomIndex(pool.length || a.posts.length)];
     current = a; last = identity(a,p);
     $('quote').textContent = p.quote; $('artist-name').textContent = a.name;
+    $('artist-name').hidden = !!a.general; $('quote-position').hidden = !!a.general;
+    if(p.kind === 'aphorism') card.dataset.kind='aphorism'; else delete card.dataset.kind;
     const marked = a.id === 'oxxxymiron';
     if (marked) { const star = document.createElement('sup'); star.textContent = '*'; star.setAttribute('aria-label','См. примечание об иностранном агенте'); $('artist-name').append(star); $('artist-name').setAttribute('aria-describedby','artist-notice'); } else $('artist-name').removeAttribute('aria-describedby');
     $('artist-notice').hidden = !marked;
@@ -25,13 +27,13 @@
 
     $('quote-position').textContent = `${a.posts.indexOf(p)+1} / ${a.posts.length}`;
     $('source').href = `tg://resolve?domain=warhol&post=${p.id}`; $('source').removeAttribute('target'); $('source-web').href=p.url; $('source-web').hidden=false; $('source').hidden = false;
-    $('source').setAttribute('aria-label',`Читать пост WARHOL об артисте ${a.name} (в Telegram; ссылка «В браузере» рядом)`);
-    $('next').hidden = a.posts.length < 2;
+    $('source').setAttribute('aria-label',a.general ? 'Читать пост WARHOL (в Telegram; ссылка «В браузере» рядом)' : `Читать пост WARHOL об артисте ${a.name} (в Telegram; ссылка «В браузере» рядом)`);
+    $('next').hidden = !!a.general || a.posts.length < 2;
     card.setAttribute('aria-busy','false');
     card.classList.remove('changing'); void card.offsetWidth; card.classList.add('changing');
-    if (!preserveQuery) { input.value = a.name; close(); }
+    if (!preserveQuery) { input.value = a.general ? '' : a.name; close(); }
     status.textContent = random ? 'Случай выбрал. Теперь можно послушать.' : `Из архива: ${a.name}.`;
-    try { history.replaceState(null,'',`#${encodeURIComponent(a.id)}`); } catch {}
+    try { history.replaceState(null,'',a.general ? location.pathname + location.search : `#${encodeURIComponent(a.id)}`); } catch {}
   }
   function lookup(query) {
     const exact = index.get(normalize(query));
@@ -140,7 +142,8 @@
     roll.classList.add('rolling'); roll.setAttribute('aria-busy','true'); card.setAttribute('aria-busy','true'); close();
     turnDie(targetYaw);
     status.textContent='Кости брошены…';
-    const alternatives = artists.filter(a=>a.id!==current?.id), pool = alternatives.length ? alternatives : artists;
+    const choices = [...artists,...general.map((p,i)=>({id:`general-${i}`,name:'',general:true,posts:[p]}))];
+    const alternatives = choices.filter(a=>a.id!==current?.id), pool = alternatives.length ? alternatives : choices;
     const a = pool[randomIndex(pool.length)], revision = inputRevision;
     rollTimer = window.setTimeout(()=>{
       settledYaw = (targetYaw + 360) % 360;
@@ -152,15 +155,16 @@
   async function load() {
     $('retry').hidden=true; status.textContent='Открываем архив…';
     try {
-      const response=await fetch('assets/quotes.json?v=9');if(!response.ok)throw new Error('archive');
-      const raw=await response.json();if(!Array.isArray(raw))throw new Error('format');
+      const response=await fetch('assets/quotes.json?v=10');if(!response.ok)throw new Error('archive');
+      const payload=await response.json(), raw=Array.isArray(payload)?payload:payload?.artists; if(!Array.isArray(raw))throw new Error('format');
+      general=Array.isArray(payload?.general)?payload.general.filter(p=>p && p.kind==='aphorism' && Number.isSafeInteger(p.id)&&typeof p.quote==='string'&&p.quote.trim()&&p.quote.length<=420&&p.url===`https://t.me/warhol/${p.id}`):[];
       artists=raw.filter(a=>typeof a.name==='string' && typeof a.id==='string' && /^[a-z0-9-]+$/.test(a.id) && Array.isArray(a.posts)).map(a=>({...a,aliases:Array.isArray(a.aliases)?a.aliases.filter(x=>typeof x==='string'):[],posts:a.posts.filter(p=>Number.isSafeInteger(p.id)&&typeof p.quote==='string'&&p.quote.trim()&&p.quote.length<=420&&p.url===`https://t.me/warhol/${p.id}`)})).filter(a=>a.posts.length);
       if(!artists.length)throw new Error('empty'); index=new Map();
       for(const a of artists){a.keys=[a.name,...a.aliases].map(normalize);for(const k of new Set(a.keys)){const rows=index.get(k)||[];rows.push(a);index.set(k,rows);}}
-      $('artist-count').textContent=artists.length.toLocaleString('ru');$('quote-count').textContent=artists.reduce((n,a)=>n+a.posts.length,0).toLocaleString('ru');
+      $('artist-count').textContent=artists.length.toLocaleString('ru');$('quote-count').textContent=(general.length+artists.reduce((n,a)=>n+a.posts.length,0)).toLocaleString('ru');
       [$('roll'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=false);
       let id='';try{id=decodeURIComponent(location.hash.slice(1));}catch{}
-      const initial=artists.find(a=>a.id===id)||artists.find(a=>a.name==='Radiohead')||artists[0];
+      const initial=artists.find(a=>a.id===id || (Array.isArray(a.legacy_ids) && a.legacy_ids.includes(id)))||artists.find(a=>a.name==='Radiohead')||artists[0];
       const draft = inputRevision > 0;
       show(initial, false, draft);
       if (pendingSearch !== null) { const q = pendingSearch; pendingSearch = null; lookup(q); }
