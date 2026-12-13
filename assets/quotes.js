@@ -26,8 +26,8 @@
     $('quote-year').hidden = !year; $('quote-year').textContent = year ? String(year) : ''; if(year) { $('quote-year').dateTime=String(year); $('quote-year').title='Год публикации WARHOL'; }
 
     $('quote-position').textContent = `${a.posts.indexOf(p)+1} / ${a.posts.length}`;
-    $('source').href = `tg://resolve?domain=warhol&post=${p.id}`; $('source').removeAttribute('target'); $('source-web').href=p.url; $('source-web').hidden=false; $('source').hidden = false;
-    $('source').setAttribute('aria-label',a.general ? 'Читать пост WARHOL (в Telegram; ссылка «В браузере» рядом)' : `Читать пост WARHOL об артисте ${a.name} (в Telegram; ссылка «В браузере» рядом)`);
+    $('source').href=p.url; $('source').hidden=false;
+    $('source').setAttribute('aria-label',a.general ? 'Читать пост WARHOL' : `Читать пост WARHOL об артисте ${a.name}`);
     $('next').hidden = !!a.general || a.posts.length < 2;
     card.setAttribute('aria-busy','false');
     card.classList.remove('changing'); void card.offsetWidth; card.classList.add('changing');
@@ -155,7 +155,7 @@
   async function load() {
     $('retry').hidden=true; status.textContent='Открываем архив…';
     try {
-      const response=await fetch('assets/quotes.json?v=11');if(!response.ok)throw new Error('archive');
+      const response=await fetch('assets/quotes.json?v=12');if(!response.ok)throw new Error('archive');
       const payload=await response.json(), raw=Array.isArray(payload)?payload:payload?.artists; if(!Array.isArray(raw))throw new Error('format');
       general=Array.isArray(payload?.general)?payload.general.filter(p=>p && p.kind==='aphorism' && Number.isSafeInteger(p.id)&&typeof p.quote==='string'&&p.quote.trim()&&p.quote.length<=420&&p.url===`https://t.me/warhol/${p.id}`):[];
       artists=raw.filter(a=>typeof a.name==='string' && typeof a.id==='string' && /^[a-z0-9-]+$/.test(a.id) && Array.isArray(a.posts)).map(a=>({...a,aliases:Array.isArray(a.aliases)?a.aliases.filter(x=>typeof x==='string'):[],posts:a.posts.filter(p=>Number.isSafeInteger(p.id)&&typeof p.quote==='string'&&p.quote.trim()&&p.quote.length<=420&&p.url===`https://t.me/warhol/${p.id}`)})).filter(a=>a.posts.length);
