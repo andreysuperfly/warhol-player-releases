@@ -1,0 +1,90 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const input = $('artist'), list = $('suggestions'), status = $('status'), card = $('card');
+  const normalize = s => s.normalize('NFKC').trim().toLocaleLowerCase('ru').replace(/\s+/g, ' ');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let artists = [], index = new Map(), suggestions = [], active = -1, current = null, last = '', rolling = false;
+  const identity = (a,p) => `${a.id}:${p.id}:${p.quote}`;
+  const randomIndex = length => {
+    if (window.crypto?.getRandomValues) { const n = new Uint32Array(1); crypto.getRandomValues(n); return n[0] % length; }
+    return Math.floor(Math.random() * length);
+  };
+  function close() { list.hidden = true; input.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); active = -1; }
+  function show(a, random = false) {
+    const pool = a.posts.filter(p => identity(a,p) !== last);
+    const p = (pool.length ? pool : a.posts)[randomIndex(pool.length || a.posts.length)];
+    current = a; last = identity(a,p);
+    $('quote').textContent = p.quote; $('artist-name').textContent = a.name;
+    $('post-number').textContent = `ПОСТ № ${p.id}`;
+    $('quote-position').textContent = `${a.posts.indexOf(p)+1} / ${a.posts.length}`;
+    $('source').href = p.url; $('source').hidden = false;
+    $('source').setAttribute('aria-label',`Читать пост WARHOL об артисте ${a.name} (откроется в новой вкладке)`);
+    $('next').hidden = a.posts.length < 2;
+    card.setAttribute('aria-busy','false');
+    card.classList.remove('changing'); void card.offsetWidth; card.classList.add('changing');
+    input.value = a.name; close();
+    status.textContent = random ? 'Случай выбрал. Теперь можно послушать.' : `Из архива: ${a.name}.`;
+    try { history.replaceState(null,'',`#${encodeURIComponent(a.id)}`); } catch {}
+  }
+  function lookup(query) {
+    const exact = index.get(normalize(query));
+    if (exact?.length === 1) { show(exact[0]); return true; }
+    renderSuggestions();
+    status.textContent = suggestions.length ? 'Выберите артиста из подсказок: точного совпадения пока нет.' : 'Такого имени пока нет в каталоге. Попробуйте другое написание или бросьте кости.';
+    return false;
+  }
+  function renderSuggestions() {
+    const q = normalize(input.value); list.replaceChildren(); active = -1;
+    input.removeAttribute('aria-activedescendant');
+    if (!q) { close(); return; }
+    suggestions = artists.map(a => ({a, score: a.keys.some(k=>k===q)?0:a.keys.some(k=>k.startsWith(q))?1:a.keys.some(k=>k.includes(q))?2:9})).filter(x=>x.score<9).sort((a,b)=>a.score-b.score || a.a.name.localeCompare(b.a.name,'ru')).slice(0,7).map(x=>x.a);
+    for (const [i,a] of suggestions.entries()) {
+      const button = document.createElement('button'); button.type = 'button'; button.id = `suggestion-${i}`; button.setAttribute('role','option'); button.setAttribute('aria-selected','false'); button.tabIndex = -1;
+      const name = document.createElement('span'), count = document.createElement('span'); name.textContent = a.name; count.textContent = `${a.posts.length} ${a.posts.length===1?'цитата':a.posts.length<5?'цитаты':'цитат'}`;
+      button.append(name,count); button.addEventListener('click',()=>show(a)); list.append(button);
+    }
+    list.hidden = !suggestions.length; input.setAttribute('aria-expanded',String(!!suggestions.length));
+  }
+  input.addEventListener('input',renderSuggestions);
+  input.addEventListener('focus',()=>{ if (input.value) renderSuggestions(); });
+  input.addEventListener('keydown',e=>{
+    if (e.key==='Escape') { close(); return; }
+    if ((e.key==='ArrowDown'||e.key==='ArrowUp') && suggestions.length) {
+      e.preventDefault(); if(list.hidden) renderSuggestions();
+      active = (active+(e.key==='ArrowDown'?1:-1)+suggestions.length)%suggestions.length;
+      [...list.children].forEach((el,i)=>el.setAttribute('aria-selected',String(i===active)));
+      input.setAttribute('aria-activedescendant',`suggestion-${active}`);
+    }
+    if(e.key==='Enter' && active>=0 && !list.hidden) { e.preventDefault(); show(suggestions[active]); }
+  });
+  document.addEventListener('click',e=>{ if(!$('search').contains(e.target)) close(); });
+  $('search').addEventListener('submit',e=>{e.preventDefault(); if(!artists.length || rolling)return; lookup(input.value);});
+  $('next').addEventListener('click',()=>{if(current&&!rolling)show(current);});
+  $('quick').addEventListener('click',e=>{const b=e.target.closest('button[data-name]');if(b&&!rolling)lookup(b.dataset.name);});
+  $('roll').addEventListener('click',()=>{
+    if(rolling||!artists.length)return;
+    rolling=true; [input,$('find'),$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=true); $('roll').classList.add('rolling'); $('roll').setAttribute('aria-busy','true'); card.setAttribute('aria-busy','true'); close();
+    status.textContent='Кости брошены…';
+    const pool=artists.filter(a=>a.id!==current?.id), a=pool[randomIndex(pool.length)];
+    window.setTimeout(()=>{show(a,true);rolling=false;[input,$('find'),$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=false);$('roll').classList.remove('rolling');$('roll').removeAttribute('aria-busy');},reduce.matches?0:660);
+  });
+  function theme(value) {document.documentElement.dataset.theme=value;$('theme').textContent=value==='dark'?'Paper':'Dark';$('theme').setAttribute('aria-label',value==='dark'?'Включить светлую тему':'Включить тёмную тему');try{localStorage.setItem('warhol-quotes-theme',value);}catch{}}
+  try { const t=localStorage.getItem('warhol-quotes-theme'); if(t==='paper') theme(t); } catch {}
+  $('theme').addEventListener('click',()=>theme(document.documentElement.dataset.theme==='dark'?'paper':'dark'));
+  async function load() {
+    $('retry').hidden=true; status.textContent='Открываем архив…';
+    try {
+      const response=await fetch('assets/quotes.json');if(!response.ok)throw new Error('archive');
+      const raw=await response.json();if(!Array.isArray(raw))throw new Error('format');
+      artists=raw.filter(a=>typeof a.name==='string' && typeof a.id==='string' && /^[a-z0-9-]+$/.test(a.id) && Array.isArray(a.posts)).map(a=>({...a,aliases:Array.isArray(a.aliases)?a.aliases.filter(x=>typeof x==='string'):[],posts:a.posts.filter(p=>Number.isSafeInteger(p.id)&&typeof p.quote==='string'&&p.quote.trim()&&p.quote.length<=420&&p.url===`https://t.me/warhol/${p.id}`)})).filter(a=>a.posts.length);
+      if(!artists.length)throw new Error('empty'); index=new Map();
+      for(const a of artists){a.keys=[a.name,...a.aliases].map(normalize);for(const k of new Set(a.keys)){const rows=index.get(k)||[];rows.push(a);index.set(k,rows);}}
+      $('artist-count').textContent=artists.length.toLocaleString('ru');$('quote-count').textContent=artists.reduce((n,a)=>n+a.posts.length,0).toLocaleString('ru');
+      [input,$('find'),$('roll'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=false);
+      let id='';try{id=decodeURIComponent(location.hash.slice(1));}catch{}
+      const initial=artists.find(a=>a.id===id)||artists.find(a=>a.name==='Radiohead')||artists[0];show(initial);
+    } catch { status.textContent='Не удалось открыть архив. Проверьте соединение и попробуйте ещё раз.';card.setAttribute('aria-busy','false');$('retry').hidden=false; }
+  }
+  $('retry').addEventListener('click',load); load();
+})();

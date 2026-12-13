@@ -982,6 +982,11 @@
 
     .footer-links a:hover { color: var(--ink); }
 
+     .quotes-mobile { display: none; }
+    @media (max-width: 1120px) { .quotes-mobile { display: inline-flex; } .nav-links { display: none; } }
+    @media (max-width: 600px) { .nav-bar { gap: 10px; } .nav-tools { gap: 5px; } .nav-tools .tool-btn { padding: 0 10px; } }
+    @media (max-width: 390px) { .nav-bar .brand span { display: none; } }
+
     /* ── Responsive ─────────────────────────────────────────────── */
     @media (max-width: 960px) {
       .nav-links { display: none; }
@@ -1063,11 +1068,13 @@
         <a href="#music" data-i18n="nav.music">Музыка</a>
         <a href="#cinema" data-i18n="nav.cinema">Кино</a>
         <a href="#features" data-i18n="nav.features">Фишки</a>
+        <a href="quotes.html" data-i18n="nav.quotes">Цитаты</a>
         <a href="#android" data-i18n="nav.android">Android</a>
         <a href="#download" data-i18n="nav.download">Скачать</a>
       </nav>
 
       <div class="nav-tools">
+        <a class="tool-btn quotes-mobile" href="quotes.html" data-i18n="nav.quotes">Цитаты</a>
         <button class="tool-btn" id="themeBtn" type="button" aria-label="Toggle theme">
           <span id="themeLabel">Paper</span>
         </button>
@@ -1441,6 +1448,7 @@
 
       const DICT = {
         ru: {
+          'nav.quotes': 'Цитаты',
           'nav.views': 'Режимы',
           'nav.music': 'Музыка',
           'nav.cinema': 'Кино',
@@ -1523,6 +1531,7 @@
           'dl.all': 'История релизов на GitHub'
         },
         en: {
+          'nav.quotes': 'Quotes',
           'nav.views': 'Views',
           'nav.music': 'Music',
           'nav.cinema': 'Cinema',
