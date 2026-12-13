@@ -210,6 +210,20 @@
     }
 
     function startDesktopSender() {
+      // A blocked CDN must not leave the sender apparently connecting forever.
+      if (typeof Peer !== 'function') {
+        const status = document.getElementById('statusText');
+        status.textContent = 'Не удалось загрузить модуль передачи. Проверьте соединение и попробуйте ещё раз.';
+        status.classList.add('bad');
+        document.getElementById('qrImg').classList.add('hide');
+        document.getElementById('codeText').textContent = '—';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = 'Повторить';
+        retry.addEventListener('click', () => location.reload());
+        status.after(retry);
+        return;
+      }
       const code = randomCode();
       const peerId = 'warhol-send-' + code.toLowerCase();
       document.getElementById('codeText').textContent = code;
