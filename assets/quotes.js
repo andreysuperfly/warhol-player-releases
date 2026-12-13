@@ -67,7 +67,8 @@
   });
   $('next').addEventListener('click',()=>{if(current&&!rolling)show(current);});
   $('quick').addEventListener('click',e=>{const b=e.target.closest('button[data-name]');if(b&&!rolling)lookup(b.dataset.name);});
-  const roll = $('roll');
+  const roll = $('roll'), die = roll.querySelector('.die');
+  let settledYaw = -26;
   // Pointer-down feedback is visible before a touch is released; no hover dependency.
   roll.addEventListener('pointerdown',()=>{if(!rolling&&!roll.disabled)roll.classList.add('primed');});
   const unprime=()=>roll.classList.remove('primed');
@@ -84,13 +85,23 @@
   }
   roll.addEventListener('click',()=>{
     if (rolling || !artists.length) return;
+    const direction = randomIndex(2) ? 1 : -1;
+    const targetYaw = settledYaw + direction * 90;
+    die.style.setProperty('--die-from', `${settledYaw}deg`);
+    die.style.setProperty('--die-to', `${targetYaw}deg`);
+    die.style.setProperty('--die-half', `${direction * 54}deg`);
+    die.style.setProperty('--die-tilt', `${direction * 11}deg`);
     rolling = true; unprime(); void roll.offsetWidth;
     [$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=true);
     roll.classList.add('rolling'); roll.setAttribute('aria-busy','true'); card.setAttribute('aria-busy','true'); close();
     status.textContent='Кости брошены…';
     const alternatives = artists.filter(a=>a.id!==current?.id), pool = alternatives.length ? alternatives : artists;
     const a = pool[randomIndex(pool.length)], revision = inputRevision;
-    rollTimer = window.setTimeout(()=>{ stopRoll(); show(a, true, inputRevision !== revision); },reduce.matches?180:920);
+    rollTimer = window.setTimeout(()=>{
+      settledYaw = (targetYaw + 360) % 360;
+      die.style.setProperty('--die-y', `${settledYaw}deg`);
+      stopRoll(); show(a, true, inputRevision !== revision);
+    },reduce.matches?180:700);
   });
   document.documentElement.dataset.theme='dark';
   try { localStorage.removeItem('warhol-quotes-theme'); } catch {}
