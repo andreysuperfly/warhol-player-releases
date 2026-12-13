@@ -62,16 +62,24 @@
   $('search').addEventListener('submit',e=>{e.preventDefault(); if(!artists.length || rolling)return; lookup(input.value);});
   $('next').addEventListener('click',()=>{if(current&&!rolling)show(current);});
   $('quick').addEventListener('click',e=>{const b=e.target.closest('button[data-name]');if(b&&!rolling)lookup(b.dataset.name);});
-  $('roll').addEventListener('click',()=>{
+  const roll = $('roll');
+  // Pointer-down feedback is visible before a touch is released; no hover dependency.
+  roll.addEventListener('pointerdown',()=>{if(!rolling&&!roll.disabled)roll.classList.add('primed');});
+  const unprime=()=>roll.classList.remove('primed');
+  window.addEventListener('pointerup',unprime);
+  window.addEventListener('pointercancel',unprime);
+  roll.addEventListener('blur',unprime);
+  roll.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!rolling)roll.classList.add('primed');});
+  roll.addEventListener('keyup',unprime);
+  roll.addEventListener('click',()=>{
     if(rolling||!artists.length)return;
-    rolling=true; [input,$('find'),$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=true); $('roll').classList.add('rolling'); $('roll').setAttribute('aria-busy','true'); card.setAttribute('aria-busy','true'); close();
+    rolling=true; unprime(); roll.classList.remove('rolling'); void roll.offsetWidth; [input,$('find'),$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=true); $('roll').classList.add('rolling'); $('roll').setAttribute('aria-busy','true'); card.setAttribute('aria-busy','true'); close();
     status.textContent='Кости брошены…';
     const pool=artists.filter(a=>a.id!==current?.id), a=pool[randomIndex(pool.length)];
-    window.setTimeout(()=>{show(a,true);rolling=false;[input,$('find'),$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=false);$('roll').classList.remove('rolling');$('roll').removeAttribute('aria-busy');},reduce.matches?0:660);
+    window.setTimeout(()=>{show(a,true);rolling=false;[input,$('find'),$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=false);$('roll').classList.remove('rolling');$('roll').removeAttribute('aria-busy');},reduce.matches?180:920);
   });
-  function theme(value) {document.documentElement.dataset.theme=value;$('theme').textContent=value==='dark'?'Paper':'Dark';$('theme').setAttribute('aria-label',value==='dark'?'Включить светлую тему':'Включить тёмную тему');try{localStorage.setItem('warhol-quotes-theme',value);}catch{}}
-  try { const t=localStorage.getItem('warhol-quotes-theme'); if(t==='paper') theme(t); } catch {}
-  $('theme').addEventListener('click',()=>theme(document.documentElement.dataset.theme==='dark'?'paper':'dark'));
+  document.documentElement.dataset.theme='dark';
+  try { localStorage.removeItem('warhol-quotes-theme'); } catch {}
   async function load() {
     $('retry').hidden=true; status.textContent='Открываем архив…';
     try {

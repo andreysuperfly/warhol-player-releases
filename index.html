@@ -1053,6 +1053,7 @@
       .cinema-hero { transform: none; }
     }
   </style>
+<style>:root{color-scheme:dark}</style>
 </head>
 <body>
 
@@ -1075,9 +1076,6 @@
 
       <div class="nav-tools">
         <a class="tool-btn quotes-mobile" href="quotes.html" data-i18n="nav.quotes">Цитаты</a>
-        <button class="tool-btn" id="themeBtn" type="button" aria-label="Toggle theme">
-          <span id="themeLabel">Paper</span>
-        </button>
         <button class="tool-btn" id="langBtn" type="button" aria-label="Switch language">EN</button>
         <a class="nav-cta" href="#download" data-i18n="nav.cta">Скачать</a>
       </div>
@@ -1626,8 +1624,6 @@
       const modeSlider = document.getElementById('modeSlider');
       const tabs = Array.from(document.querySelectorAll('.mode-tab'));
       const langBtn = document.getElementById('langBtn');
-      const themeBtn = document.getElementById('themeBtn');
-      const themeLabel = document.getElementById('themeLabel');
 
       MODES.forEach(m => { const i = new Image(); i.src = m.src; });
 
@@ -1721,11 +1717,6 @@
         document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
       }
 
-      function applyTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        themeLabel.textContent = theme === 'dark' ? 'Paper' : 'Dark';
-        syncAccent();
-      }
 
       tabs.forEach(tab => {
         tab.addEventListener('click', () => setMode(Number(tab.dataset.mode)));
@@ -1740,10 +1731,7 @@
 
       langBtn.addEventListener('click', () => applyLang(lang === 'ru' ? 'en' : 'ru'));
 
-      themeBtn.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme');
-        applyTheme(cur === 'dark' ? 'paper' : 'dark');
-      });
+
 
       window.addEventListener('scroll', () => {
         header.classList.toggle('scrolled', window.scrollY > 12);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="dark">
   <title>Warhol Player — возможности и форматы для macOS и Windows</title>
   <meta name="description" content="Все возможности Warhol Player для macOS и Windows: 29 аудио- и 20 видеорасширений, CUE/SACD, радио, инструменты записи, конвертация, аудиоплагины, пульт и замеры больших медиатек.">
   <meta property="og:type" content="website">
@@ -120,12 +120,13 @@
   @media(max-width:820px) {.contents{border-right:0;border-bottom:1px solid var(--line);padding:4px 0 12px}}
   @media(max-width:470px) {.container{width:calc(100% - 32px)}.intro{padding-top:27px}.facts li+li .fact{padding-left:8px}}
   </style>
+<style>:root{color-scheme:dark}</style>
 </head>
 <body>
   <a class="skip" href="#details">К спецификации</a>
   <header class="header"><div class="container head-inner">
     <a class="btn back" href="./"><span aria-hidden="true">←</span> Назад на главную</a>
-    <div class="head-actions"><button class="btn" type="button" id="theme" hidden aria-pressed="false">Светлая тема</button><a class="btn" href="./#download">Скачать</a></div>
+    <div class="head-actions"><a class="btn" href="./#download">Скачать</a></div>
   </div></header>
   <main class="container">
     <section class="intro" aria-labelledby="mainTitle">
@@ -485,21 +486,10 @@
   <footer class="footer"><div class="container"><a href="./">← На главную</a><a href="https://github.com/andreysuperfly/warhol-player-releases/releases">Релизы на GitHub</a></div></footer>
   <script>
     (() => {
-      const t = document.getElementById('theme');
       const b = document.getElementById('expand');
       const items = [...document.querySelectorAll('details')];
-      const readTheme = () => { try { return localStorage.getItem('warhol-spec-theme'); } catch (_) { return null; } };
-      function applyTheme(light) {
-        document.documentElement.dataset.theme = light ? 'light' : 'dark';
-        t.setAttribute('aria-pressed', String(light));
-      }
-      applyTheme(readTheme() === 'light');
-      t.hidden = false;
-      t.addEventListener('click', () => {
-        const light = document.documentElement.dataset.theme !== 'light';
-        try { localStorage.setItem('warhol-spec-theme', light ? 'light' : 'dark'); } catch (_) {}
-        applyTheme(light);
-      });
+      document.documentElement.dataset.theme = 'dark';
+      try { localStorage.removeItem('warhol-spec-theme'); } catch (_) {}
       function updateButton() { b.textContent = items.every(item => item.open) ? 'Свернуть всё' : 'Раскрыть всё'; }
       b.hidden = false;
       b.addEventListener('click', () => {
