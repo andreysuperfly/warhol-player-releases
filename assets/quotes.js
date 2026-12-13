@@ -5,13 +5,14 @@
   const normalize = s => s.normalize('NFKC').trim().toLocaleLowerCase('ru').replace(/\s+/g, ' ');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   let artists = [], index = new Map(), suggestions = [], active = -1, current = null, last = '', rolling = false;
+  let inputRevision = 0, pendingSearch = null, rollTimer = 0;
   const identity = (a,p) => `${a.id}:${p.id}:${p.quote}`;
   const randomIndex = length => {
     if (window.crypto?.getRandomValues) { const n = new Uint32Array(1); crypto.getRandomValues(n); return n[0] % length; }
     return Math.floor(Math.random() * length);
   };
   function close() { list.hidden = true; input.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); active = -1; }
-  function show(a, random = false) {
+  function show(a, random = false, preserveQuery = false) {
     const pool = a.posts.filter(p => identity(a,p) !== last);
     const p = (pool.length ? pool : a.posts)[randomIndex(pool.length || a.posts.length)];
     current = a; last = identity(a,p);
@@ -23,7 +24,7 @@
     $('next').hidden = a.posts.length < 2;
     card.setAttribute('aria-busy','false');
     card.classList.remove('changing'); void card.offsetWidth; card.classList.add('changing');
-    input.value = a.name; close();
+    if (!preserveQuery) { input.value = a.name; close(); }
     status.textContent = random ? 'Случай выбрал. Теперь можно послушать.' : `Из архива: ${a.name}.`;
     try { history.replaceState(null,'',`#${encodeURIComponent(a.id)}`); } catch {}
   }
@@ -37,16 +38,16 @@
   function renderSuggestions() {
     const q = normalize(input.value); list.replaceChildren(); active = -1;
     input.removeAttribute('aria-activedescendant');
-    if (!q) { close(); return; }
+    if (!q) { suggestions = []; close(); return; }
     suggestions = artists.map(a => ({a, score: a.keys.some(k=>k===q)?0:a.keys.some(k=>k.startsWith(q))?1:a.keys.some(k=>k.includes(q))?2:9})).filter(x=>x.score<9).sort((a,b)=>a.score-b.score || a.a.name.localeCompare(b.a.name,'ru')).slice(0,7).map(x=>x.a);
     for (const [i,a] of suggestions.entries()) {
       const button = document.createElement('button'); button.type = 'button'; button.id = `suggestion-${i}`; button.setAttribute('role','option'); button.setAttribute('aria-selected','false'); button.tabIndex = -1;
       const name = document.createElement('span'), count = document.createElement('span'); name.textContent = a.name; count.textContent = `${a.posts.length} ${a.posts.length===1?'цитата':a.posts.length<5?'цитаты':'цитат'}`;
-      button.append(name,count); button.addEventListener('click',()=>show(a)); list.append(button);
+      button.append(name,count); button.addEventListener('click',()=>{ stopRoll(); show(a); }); list.append(button);
     }
     list.hidden = !suggestions.length; input.setAttribute('aria-expanded',String(!!suggestions.length));
   }
-  input.addEventListener('input',renderSuggestions);
+  input.addEventListener('input',()=>{ inputRevision++; pendingSearch = null; renderSuggestions(); });
   input.addEventListener('focus',()=>{ if (input.value) renderSuggestions(); });
   input.addEventListener('keydown',e=>{
     if (e.key==='Escape') { close(); return; }
@@ -56,10 +57,14 @@
       [...list.children].forEach((el,i)=>el.setAttribute('aria-selected',String(i===active)));
       input.setAttribute('aria-activedescendant',`suggestion-${active}`);
     }
-    if(e.key==='Enter' && active>=0 && !list.hidden) { e.preventDefault(); show(suggestions[active]); }
+    if(e.key==='Enter' && active>=0 && !list.hidden) { e.preventDefault(); stopRoll(); show(suggestions[active]); }
   });
   document.addEventListener('click',e=>{ if(!$('search').contains(e.target)) close(); });
-  $('search').addEventListener('submit',e=>{e.preventDefault(); if(!artists.length || rolling)return; lookup(input.value);});
+  $('search').addEventListener('submit',e=>{
+    e.preventDefault();
+    if (!artists.length) { pendingSearch = input.value; return; }
+    stopRoll(); lookup(input.value);
+  });
   $('next').addEventListener('click',()=>{if(current&&!rolling)show(current);});
   $('quick').addEventListener('click',e=>{const b=e.target.closest('button[data-name]');if(b&&!rolling)lookup(b.dataset.name);});
   const roll = $('roll');
@@ -71,12 +76,21 @@
   roll.addEventListener('blur',unprime);
   roll.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!rolling)roll.classList.add('primed');});
   roll.addEventListener('keyup',unprime);
+  function stopRoll() {
+    if (!rolling) return;
+    clearTimeout(rollTimer); rollTimer = 0; rolling = false;
+    [$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=false);
+    roll.classList.remove('rolling'); roll.removeAttribute('aria-busy'); card.setAttribute('aria-busy','false');
+  }
   roll.addEventListener('click',()=>{
-    if(rolling||!artists.length)return;
-    rolling=true; unprime(); roll.classList.remove('rolling'); void roll.offsetWidth; [input,$('find'),$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=true); $('roll').classList.add('rolling'); $('roll').setAttribute('aria-busy','true'); card.setAttribute('aria-busy','true'); close();
+    if (rolling || !artists.length) return;
+    rolling = true; unprime(); void roll.offsetWidth;
+    [$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=true);
+    roll.classList.add('rolling'); roll.setAttribute('aria-busy','true'); card.setAttribute('aria-busy','true'); close();
     status.textContent='Кости брошены…';
-    const pool=artists.filter(a=>a.id!==current?.id), a=pool[randomIndex(pool.length)];
-    window.setTimeout(()=>{show(a,true);rolling=false;[input,$('find'),$('next'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=false);$('roll').classList.remove('rolling');$('roll').removeAttribute('aria-busy');},reduce.matches?180:920);
+    const alternatives = artists.filter(a=>a.id!==current?.id), pool = alternatives.length ? alternatives : artists;
+    const a = pool[randomIndex(pool.length)], revision = inputRevision;
+    rollTimer = window.setTimeout(()=>{ stopRoll(); show(a, true, inputRevision !== revision); },reduce.matches?180:920);
   });
   document.documentElement.dataset.theme='dark';
   try { localStorage.removeItem('warhol-quotes-theme'); } catch {}
@@ -89,9 +103,13 @@
       if(!artists.length)throw new Error('empty'); index=new Map();
       for(const a of artists){a.keys=[a.name,...a.aliases].map(normalize);for(const k of new Set(a.keys)){const rows=index.get(k)||[];rows.push(a);index.set(k,rows);}}
       $('artist-count').textContent=artists.length.toLocaleString('ru');$('quote-count').textContent=artists.reduce((n,a)=>n+a.posts.length,0).toLocaleString('ru');
-      [input,$('find'),$('roll'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=false);
+      [$('roll'),...$('quick').querySelectorAll('button')].forEach(x=>x.disabled=false);
       let id='';try{id=decodeURIComponent(location.hash.slice(1));}catch{}
-      const initial=artists.find(a=>a.id===id)||artists.find(a=>a.name==='Radiohead')||artists[0];show(initial);
+      const initial=artists.find(a=>a.id===id)||artists.find(a=>a.name==='Radiohead')||artists[0];
+      const draft = inputRevision > 0;
+      show(initial, false, draft);
+      if (pendingSearch !== null) { const q = pendingSearch; pendingSearch = null; lookup(q); }
+      else if (draft) renderSuggestions();
     } catch { status.textContent='Не удалось открыть архив. Проверьте соединение и попробуйте ещё раз.';card.setAttribute('aria-busy','false');$('retry').hidden=false; }
   }
   $('retry').addEventListener('click',load); load();
