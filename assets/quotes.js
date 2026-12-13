@@ -17,9 +17,15 @@
     const p = (pool.length ? pool : a.posts)[randomIndex(pool.length || a.posts.length)];
     current = a; last = identity(a,p);
     $('quote').textContent = p.quote; $('artist-name').textContent = a.name;
+    const marked = a.id === 'oxxxymiron';
+    if (marked) { const star = document.createElement('sup'); star.textContent = '*'; star.setAttribute('aria-label','См. примечание об иностранном агенте'); $('artist-name').append(star); $('artist-name').setAttribute('aria-describedby','artist-notice'); } else $('artist-name').removeAttribute('aria-describedby');
+    $('artist-notice').hidden = !marked;
+    const year = Number.isInteger(p.year) && p.year >= 2000 && p.year <= 2100 ? p.year : null;
+    $('quote-year').hidden = !year; $('quote-year').textContent = year ? String(year) : ''; if(year) { $('quote-year').dateTime=String(year); $('quote-year').title='Год публикации WARHOL'; }
+
     $('quote-position').textContent = `${a.posts.indexOf(p)+1} / ${a.posts.length}`;
-    $('source').href = p.url; $('source').hidden = false;
-    $('source').setAttribute('aria-label',`Читать пост WARHOL об артисте ${a.name} (откроется в новой вкладке)`);
+    $('source').href = `tg://resolve?domain=warhol&post=${p.id}`; $('source').removeAttribute('target'); $('source-web').href=p.url; $('source-web').hidden=false; $('source').hidden = false;
+    $('source').setAttribute('aria-label',`Читать пост WARHOL об артисте ${a.name} (в Telegram; ссылка «В браузере» рядом)`);
     $('next').hidden = a.posts.length < 2;
     card.setAttribute('aria-busy','false');
     card.classList.remove('changing'); void card.offsetWidth; card.classList.add('changing');
@@ -31,6 +37,7 @@
     const exact = index.get(normalize(query));
     if (exact?.length === 1) { show(exact[0]); return true; }
     renderSuggestions();
+    if (normalize(query) && suggestions.length === 1 && (!exact || exact.length === 1)) { show(suggestions[0]); return true; }
     status.textContent = suggestions.length ? 'Выберите артиста из подсказок: точного совпадения пока нет.' : 'Такого имени пока нет в каталоге. Попробуйте другое написание или нажмите «Рандомная цитата».';
     return false;
   }
@@ -145,7 +152,7 @@
   async function load() {
     $('retry').hidden=true; status.textContent='Открываем архив…';
     try {
-      const response=await fetch('assets/quotes.json?v=8');if(!response.ok)throw new Error('archive');
+      const response=await fetch('assets/quotes.json?v=9');if(!response.ok)throw new Error('archive');
       const raw=await response.json();if(!Array.isArray(raw))throw new Error('format');
       artists=raw.filter(a=>typeof a.name==='string' && typeof a.id==='string' && /^[a-z0-9-]+$/.test(a.id) && Array.isArray(a.posts)).map(a=>({...a,aliases:Array.isArray(a.aliases)?a.aliases.filter(x=>typeof x==='string'):[],posts:a.posts.filter(p=>Number.isSafeInteger(p.id)&&typeof p.quote==='string'&&p.quote.trim()&&p.quote.length<=420&&p.url===`https://t.me/warhol/${p.id}`)})).filter(a=>a.posts.length);
       if(!artists.length)throw new Error('empty'); index=new Map();
