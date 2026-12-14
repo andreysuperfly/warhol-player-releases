@@ -784,7 +784,7 @@
       border-top: 1px solid var(--line);
     }
 
-    /* ── Android (copy + three phone screens) ───────────────────── */
+    /* ── Android (copy + a fan of four phones) ──────────────────── */
     .android-grid {
       display: grid;
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -801,30 +801,101 @@
     .android-copy .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
 
     .phone-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: clamp(12px, 1.8vw, 22px);
-      align-items: start;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 28px 0 64px;
+      isolation: isolate;
     }
 
-    .phone-row figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-    .phone-row figure:nth-child(2) { margin-top: clamp(20px, 3vw, 40px); }
+    /* the glow behind the phones takes the colours of the screens: green «For you», warm «Folders» */
+    .phone-row::before {
+      content: "";
+      position: absolute;
+      inset: 4% 2% 10%;
+      z-index: -1;
+      background:
+        radial-gradient(42% 48% at 26% 46%, rgba(64, 214, 96, 0.22), transparent 70%),
+        radial-gradient(40% 46% at 76% 54%, rgba(232, 112, 58, 0.20), transparent 70%),
+        radial-gradient(50% 50% at 50% 40%, rgba(126, 166, 255, 0.12), transparent 72%);
+      filter: blur(24px);
+      pointer-events: none;
+    }
+
+    .phone-row figure {
+      --r: 0deg; --y: 0px; --s: 1; --lift: 0px;
+      position: relative;
+      margin: 0;
+      flex: 0 0 clamp(132px, 14.6vw, 206px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transform: translateY(calc(var(--y) - var(--lift))) rotate(var(--r)) scale(var(--s));
+      transform-origin: 50% 90%;
+      transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .phone-row figure + figure { margin-left: calc(-1 * clamp(22px, 3.2vw, 46px)); }
+    .phone-row figure:nth-child(1) { --r: -7deg; --y: 34px; --s: .9;  z-index: 2; }
+    .phone-row figure:nth-child(2) { --r: -1deg; --y: -6px; --s: 1.04; z-index: 4; }
+    .phone-row figure:nth-child(3) { --r: 5deg;  --y: 16px; --s: .95; z-index: 3; }
+    .phone-row figure:nth-child(4) { --r: 10deg; --y: 52px; --s: .86; z-index: 1; }
+    .phone-row figure:hover { --lift: 14px; z-index: 5; }
 
     .phone-shot {
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: #070709;
-      box-shadow: var(--frame-shadow);
-      aspect-ratio: 540 / 1200;
+      position: relative;
+      width: 100%;
+      padding: 6px;
+      border-radius: clamp(24px, 2.6vw, 36px);
+      background: linear-gradient(160deg, #2a2b31, #0c0c0f 46%, #1b1c21);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+        0 1px 0 rgba(255, 255, 255, 0.06),
+        0 26px 50px -18px rgba(0, 0, 0, 0.65),
+        0 10px 22px -12px rgba(0, 0, 0, 0.5);
     }
 
-    .phone-shot img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .phone-shot img {
+      width: 100%;
+      aspect-ratio: 720 / 1600;
+      display: block;
+      object-fit: cover;
+      border-radius: clamp(19px, 2.2vw, 30px);
+      background: #070709;
+    }
+
+    /* the punch-hole camera over the status bar */
+    .phone-shot::after {
+      content: "";
+      position: absolute;
+      top: calc(6px + 1.6%);
+      left: 50%;
+      width: 3.6%;
+      aspect-ratio: 1;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2c3340, #050507 70%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
 
     .phone-row figcaption {
       font-size: var(--t-sm);
       color: var(--ink-2);
       text-align: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .phone-row figure { transition: none; }
+      .phone-row figure:hover { --lift: 0px; }
     }
 
     /* ── Inverted Download Band ─────────────────────────────────── */
@@ -1009,16 +1080,18 @@
 
     @media (max-width: 600px) {
       .phone-row {
-        grid-template-columns: repeat(3, 72%);
+        justify-content: flex-start;
+        gap: 16px;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         margin: 0 calc(-1 * var(--pad));
-        padding: 0 var(--pad) 6px;
+        padding: 8px var(--pad) 4px;
         scrollbar-width: none;
       }
       .phone-row::-webkit-scrollbar { display: none; }
-      .phone-row figure { scroll-snap-align: center; }
-      .phone-row figure:nth-child(2) { margin-top: 0; }
+      .phone-row figure,
+      .phone-row figure:nth-child(n) { --r: 0deg; --y: 0px; --s: 1; flex-basis: 62%; scroll-snap-align: center; }
+      .phone-row figure + figure { margin-left: 0; }
       .nav-bar { height: 60px; }
       .nav-cta { display: none; }
       .hero { padding-top: 28px; }
@@ -1267,7 +1340,7 @@
           <div>
             <h2 data-i18n="and.title">Warhol в кармане: Android</h2>
             <p data-i18n="and.body">
-              Та же медиатека, те же обложки и тот же звук, что на компьютере. Папки с альбомами, волна трека под пальцем, цвета из обложки, текст песни и очередь.
+              Та же медиатека, те же обложки и тот же звук, что на компьютере. Вкладка «Для тебя» с новыми альбомами, любимыми артистами и треком, который ты ещё не включал. Волна под пальцем, цвета из обложки, текст песни и очередь.
             </p>
           </div>
           <div class="perk-list">
@@ -1291,15 +1364,19 @@
 
         <div class="phone-row">
           <figure>
-            <div class="phone-shot"><img src="screenshots/android-library.jpg" alt="Warhol Player для Android: медиатека" loading="lazy" width="540" height="1200"></div>
-            <figcaption data-i18n="and.cap1">Медиатека</figcaption>
+            <div class="phone-shot"><img src="screenshots/android-foryou.jpg" alt="Warhol Player для Android: «Для тебя» — новое, трек, который ты не включал, и статистика за неделю" loading="lazy" width="720" height="1600"></div>
+            <figcaption data-i18n="and.cap4">Для тебя</figcaption>
           </figure>
           <figure>
-            <div class="phone-shot"><img src="screenshots/android-now.jpg" alt="Warhol Player для Android: сейчас играет" loading="lazy" width="540" height="1200"></div>
+            <div class="phone-shot"><img src="screenshots/android-now.jpg" alt="Warhol Player для Android: сейчас играет" loading="lazy" width="720" height="1600"></div>
             <figcaption data-i18n="and.cap2">Сейчас играет</figcaption>
           </figure>
           <figure>
-            <div class="phone-shot"><img src="screenshots/android-folders.jpg" alt="Warhol Player для Android: папки" loading="lazy" width="540" height="1200"></div>
+            <div class="phone-shot"><img src="screenshots/android-library.jpg" alt="Warhol Player для Android: медиатека с альбомами и артистами" loading="lazy" width="720" height="1600"></div>
+            <figcaption data-i18n="and.cap1">Медиатека</figcaption>
+          </figure>
+          <figure>
+            <div class="phone-shot"><img src="screenshots/android-folders.jpg" alt="Warhol Player для Android: папки" loading="lazy" width="720" height="1600"></div>
             <figcaption data-i18n="and.cap3">Папки</figcaption>
           </figure>
         </div>
@@ -1457,7 +1534,7 @@
           'nav.features': 'Фишки',
           'nav.android': 'Android',
           'and.title': 'Warhol в кармане: Android',
-          'and.body': 'Та же медиатека, те же обложки и тот же звук, что на компьютере. Папки с альбомами, волна трека под пальцем, цвета из обложки, текст песни и очередь.',
+          'and.body': 'Та же медиатека, те же обложки и тот же звук, что на компьютере. Вкладка «Для тебя» с новыми альбомами, любимыми артистами и треком, который ты ещё не включал. Волна под пальцем, цвета из обложки, текст песни и очередь.',
           'and1.t': 'Звук как на компьютере',
           'and1.d': 'Тот же эквалайзер и пресеты, выравнивание громкости по треку или альбому, скорость без смены тона.',
           'and2.t': 'Скачивание по ссылке',
@@ -1468,6 +1545,7 @@
           'and.cap1': 'Медиатека',
           'and.cap2': 'Сейчас играет',
           'and.cap3': 'Папки',
+          'and.cap4': 'Для тебя',
           'nav.download': 'Скачать',
           'nav.cta': 'Скачать',
           'hero.t1': 'Музыка и кино',
@@ -1542,7 +1620,7 @@
           'nav.features': 'Features',
           'nav.android': 'Android',
           'and.title': 'Warhol in your pocket: Android',
-          'and.body': 'The same library, the same covers and the same sound as on your computer. Album folders, the track waveform under your finger, colours from the cover, lyrics and the queue.',
+          'and.body': 'The same library, the same covers and the same sound as on your computer. A “For you” tab with new albums, your artists and a track you have never played. The waveform under your finger, colours from the cover, lyrics and the queue.',
           'and1.t': 'Sound like on the desktop',
           'and1.d': 'The same equalizer and presets, loudness levelling per track or per album, speed without a pitch change.',
           'and2.t': 'Download from a link',
@@ -1553,6 +1631,7 @@
           'and.cap1': 'Library',
           'and.cap2': 'Now playing',
           'and.cap3': 'Folders',
+          'and.cap4': 'For you',
           'nav.download': 'Download',
           'nav.cta': 'Download',
           'hero.t1': 'Music and film',
